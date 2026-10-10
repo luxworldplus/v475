@@ -1179,7 +1179,7 @@
 
         <div class="setting-group">
             <label class="setting-label">History Snapshot Cap</label>
-            <input type="number" id="historyCapInput" min="3" max="15" value="7">
+            <input type="number" id="historyCapInput" min="3" max="10000" value="15">  
         </div>
 
         <!-- 4-Level Diagnostics Dashboard Layout Header -->
@@ -1897,7 +1897,7 @@ document.addEventListener("DOMContentLoaded", () => {
     historyCapInput.addEventListener("input", (e) => {
         let cap = parseInt(e.target.value);
         if (isNaN(cap) || cap < 3) cap = 3;
-        if (cap > 15) cap = 15;
+        if (cap > 10000) cap = 10000;
         sessionCap = cap;
         localStorage.setItem("metric_session_cap", cap);
     });
