@@ -1958,8 +1958,8 @@ document.addEventListener("DOMContentLoaded", () => {
             let displayVal = item;
             
             if (currentCategory === "Currency") {
-                const desc = currencyNames[item] || item;
-                displayVal = `${item} (${desc})`;
+                const desc = currencyNames[item];
+                displayVal = desc ? `${item} (${desc})` : item;
             }
             
             fromList.innerHTML += `<option value="${displayVal}">${displayVal}</option>`;
@@ -1982,8 +1982,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!raw) return;
         let code = extractCode(raw);
         if (currentCategory === "Currency") {
-            if (currencyList.some(c => c.toUpperCase() === code)) {
-                inputEl.value = code;
+            const matchedCurrency = currencyList.find(c => c.toUpperCase() === code.toUpperCase());
+            if (matchedCurrency) {
+                inputEl.value = matchedCurrency;
             }
         }
     }
@@ -2082,20 +2083,22 @@ document.addEventListener("DOMContentLoaded", () => {
         const fromLang = fromInput.value;
         const toLang = toInput.value;
 
-        if (!sourceText || !translatedText || translatedText.startsWith("Translating") || translatedText.startsWith("Please") || translatedText.startsWith("Error")) return;
+        if (!sourceText || !translatedText) return;
 
-        const existingIndex = translationFavorites.findIndex(item => item.source === sourceText && item.from === fromLang && item.to === toLang);
+        const existingIdx = translationFavorites.findIndex(
+            item => item.source === sourceText && item.from === fromLang && item.to === toLang
+        );
 
-        if (existingIndex > -1) {
-            translationFavorites.splice(existingIndex, 1);
+        if (existingIdx > -1) {
+            translationFavorites.splice(existingIdx, 1);
             showToast("Translation removed from favorites.");
         } else {
             translationFavorites.unshift({
                 id: Date.now(),
-                from: fromLang,
-                to: toLang,
                 source: sourceText,
-                result: translatedText
+                result: translatedText,
+                from: fromLang,
+                to: toLang
             });
             showToast("Translation added to favorites!");
         }
@@ -2700,6 +2703,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 const { from, to } = parsePairKey(favKey);
                 headerCells += `<th>${from}/${to}</th>`;
             });
+            if (plottingMode === "manual") {
+                headerCells += `<th style="text-align:right;">Action</th>`;
+            }
 
             table.innerHTML = `
                 <thead>
@@ -2711,7 +2717,7 @@ document.addEventListener("DOMContentLoaded", () => {
             panelView.appendChild(table);
             const tbody = document.getElementById("historyTableBody");
 
-            sessionHistory.forEach(session => {
+            sessionHistory.forEach((session, sessionIdx) => {
                 const row = document.createElement("tr");
                 let cells = `<td style="font-size:11px; opacity:0.8;">${session.sessionLabel}</td>`;
                 
@@ -2722,7 +2728,22 @@ document.addEventListener("DOMContentLoaded", () => {
                     cells += `<td>${currentRecordedRate}</td>`;
                 });
 
+                if (plottingMode === "manual") {
+                    cells += `<td style="text-align:right;"><button class="card-action-btn delete delete-session-btn" title="Delete snapshot">🗑️</button></td>`;
+                }
+
                 row.innerHTML = cells;
+
+                if (plottingMode === "manual") {
+                    row.querySelector(".delete-session-btn").addEventListener("click", () => {
+                        sessionHistory.splice(sessionIdx, 1);
+                        localStorage.setItem("metric_session_history", JSON.stringify(sessionHistory));
+                        renderActivePanel();
+                        renderTrendsCarousel();
+                        showToast("Session snapshot deleted.");
+                    });
+                }
+
                 tbody.appendChild(row);
             });
         }
