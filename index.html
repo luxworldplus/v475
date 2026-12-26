@@ -1115,6 +1115,24 @@
             <datalist id="toList"></datalist>
         </div>
 
+        <!-- Original adjustments are here -->
+        <div id="externalFeesSection" style="background: var(--slider-bg); border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; margin-bottom: 14px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px;">
+                <span style="font-size: 12px; font-weight: bold; color: var(--accent2); text-transform: uppercase; letter-spacing: 1px;">🏦 External Adjustments</span>
+                <span class="pro-badge soon">Pro</span>
+            </div>
+            <div style="font-size: 12px; opacity: 0.85; line-height: 1.4;">
+                Discount codes, bank profit fees, and flat fee adjustments are a Pro benefit.
+                <a href="https://pro.metric.luxworldplus.com" target="_blank" rel="noopener noreferrer" style="color: var(--accent2); font-weight: bold; text-decoration: underline;">Open pro ↗</a>
+            </div>
+            <input id="enableExternalFees" type="checkbox" disabled style="display: none;">
+            <div id="externalFeesFields" style="display: none;">
+                <input id="discountPctInput" type="number" disabled>
+                <input id="bankFeePctInput" type="number" disabled>
+                <input id="flatFeeInput" type="number" disabled>
+            </div>
+        </div>
+
         <div class="convert-row">
             <button id="convert" class="convert-btn">Convert</button>
             <button id="swapBtn" class="fav-pair-btn" title="Swap inputs">⇅</button>
@@ -1329,6 +1347,8 @@
                 <span class="pro-feature-title">🔌 External Conversions</span>
                 <span class="pro-feature-desc">Convert seamlessly from external apps, widgets, and browser extensions.</span>
             </div>
+            <span class="pro-badge live">Live Now</span>
+        </div>
             <span class="pro-badge soon">Coming Soon</span>
         </div>
 
@@ -1337,7 +1357,7 @@
             target="_blank"
             rel="noopener noreferrer"
             style="display:block; text-align:center; text-decoration:none; width:100%; padding:12px; background:var(--slider-bg); border:1px solid var(--border-color); border-radius:6px; font-size:14px; font-weight:bold; color:var(--accent2); box-sizing:border-box; margin-bottom:10px;"
-        >Open pro.metric.luxworldplus.com ↗</a>
+        >Open pro ↗</a>
         <div style="font-size:11px; opacity:0.75; text-align:center; margin-bottom:10px;">
             Works across modern browsers once DNS &amp; SSL are active; embedded frames may block external tabs.
         </div>
@@ -1377,6 +1397,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const localHelper = document.getElementById("localHelper");
     const detectedLocalCodeSpan = document.getElementById("detectedLocalCode");
     const useDetectedLocalCurrencyBtn = document.getElementById("useDetectedLocalCurrency");
+    const externalFeesSection = document.getElementById("externalFeesSection");
+    const enableExternalFees = document.getElementById("enableExternalFees");
+    const externalFeesFields = document.getElementById("externalFeesFields");
+    const discountPctInput = document.getElementById("discountPctInput");
+    const bankFeePctInput = document.getElementById("bankFeePctInput");
+    const flatFeeInput = document.getElementById("flatFeeInput");
     
     // Utilities Header Tab Controls
     const tabFavorites = document.getElementById("tabFavorites");
@@ -1434,218 +1460,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Comprehensive currency name mapping dictionary
     const currencyNames = {
-"AED": "د.إ UAE Dirham",
-"AFN": "؋ Afghan Afghani",
-"ALL": "Lek Albanian Lek",
-"AMD": "֏ Armenian Dram",
-"ANG": "ƒ Netherlands Antillean Guilder",
-"AOA": "Kz Angolan Kwanza",
-"ARS": "$ Argentine Peso",
-"AUD": "A$ Australian Dollar",
-"AWG": "ƒ Aruban Florin",
-"AZN": "₼ Azerbaijani Manat",
-
-"BAM": "KM Bosnia-Herzegovina Convertible Mark",
-"BBD": "$ Barbadian Dollar",
-"BDT": "৳ Bangladeshi Taka",
-"BGN": "лв Bulgarian Lev",
-"BHD": "BD Bahraini Dinar",
-"BIF": "FBu Burundian Franc",
-"BMD": "$ Bermudian Dollar",
-"BND": "B$ Brunei Dollar",
-"BOB": "Bs Bolivian Boliviano",
-"BRL": "R$ Brazilian Real",
-"BSD": "$ Bahamian Dollar",
-"BTN": "Nu. Bhutanese Ngultrum",
-"BWP": "P Botswana Pula",
-"BYN": "Br Belarusian Ruble",
-"BZD": "BZ$ Belize Dollar",
-
-"CAD": "C$ Canadian Dollar",
-"CDF": "FC Congolese Franc",
-"CHF": "CHF Swiss Franc",
-"CLP": "$ Chilean Peso",
-"CNH": "¥ Chinese Yuan Offshore",
-"CNY": "¥ Chinese Yuan",
-"COP": "COL$ Colombian Peso",
-"CRC": "₡ Costa Rican Colón",
-"CUC": "$ Cuban Convertible Peso",
-"CUP": "₱ Cuban Peso",
-"CVE": "$ Cape Verdean Escudo",
-"CZK": "Kč Czech Koruna",
-
-"DJF": "Fdj Djiboutian Franc",
-"DKK": "kr Danish Krone",
-"DOP": "RD$ Dominican Peso",
-"DZD": "دج Algerian Dinar",
-
-"EGP": "E£ Egyptian Pound",
-"ERN": "Nfk Eritrean Nakfa",
-"ETB": "Br Ethiopian Birr",
-"EUR": "€ Euro",
-
-"FJD": "FJ$ Fijian Dollar",
-"FKP": "£ Falkland Islands Pound",
-
-"GBP": "£ British Pound",
-"GEL": "₾ Georgian Lari",
-"GHS": "₵ Ghanaian Cedi",
-"GIP": "£ Gibraltar Pound",
-"GMD": "D Gambian Dalasi",
-"GNF": "FG Guinean Franc",
-"GTQ": "Q Guatemalan Quetzal",
-"GYD": "$ Guyanese Dollar",
-
-"HKD": "HK$ Hong Kong Dollar",
-"HNL": "L Honduran Lempira",
-"HTG": "G Haitian Gourde",
-"HUF": "Ft Hungarian Forint",
-
-"IDR": "Rp Indonesian Rupiah",
-"ILS": "₪ Israeli New Shekel",
-"INR": "₹ Indian Rupee",
-"IQD": "ع.د Iraqi Dinar",
-"IRR": "﷼ Iranian Rial",
-"ISK": "kr Icelandic Króna",
-
-"JMD": "J$ Jamaican Dollar",
-"JOD": "JD Jordanian Dinar",
-"JPY": "¥ Japanese Yen",
-
-"KES": "KSh Kenyan Shilling",
-"KGS": "с Kyrgyzstani Som",
-"KHR": "៛ Cambodian Riel",
-"KMF": "CF Comorian Franc",
-"KPW": "₩ North Korean Won",
-"KRW": "₩ South Korean Won",
-"KWD": "KD Kuwaiti Dinar",
-"KYD": "$ Cayman Islands Dollar",
-"KZT": "₸ Kazakhstani Tenge",
-
-"LAK": "₭ Lao Kip",
-"LBP": "ل.ل Lebanese Pound",
-"LKR": "₨ Sri Lankan Rupee",
-"LRD": "$ Liberian Dollar",
-"LSL": "L Lesotho Loti",
-"LYD": "ل.د Libyan Dinar",
-
-"MAD": "د.م. Moroccan Dirham",
-"MDL": "L Moldovan Leu",
-"MGA": "Ar Malagasy Ariary",
-"MKD": "ден Macedonian Denar",
-"MMK": "K Myanmar Kyat",
-"MNT": "₮ Mongolian Tögrög",
-"MOP": "MOP$ Macanese Pataca",
-"MRU": "UM Mauritanian Ouguiya",
-"MUR": "₨ Mauritian Rupee",
-"MVR": "Rf Maldivian Rufiyaa",
-"MWK": "MK Malawian Kwacha",
-"MXN": "MX$ Mexican Peso",
-"MYR": "RM Malaysian Ringgit",
-"MZN": "MT Mozambican Metical",
-
-"NAD": "N$ Namibian Dollar",
-"NGN": "₦ Nigerian Naira",
-"NIO": "C$ Nicaraguan Córdoba",
-"NOK": "kr Norwegian Krone",
-"NPR": "₨ Nepalese Rupee",
-"NZD": "NZ$ New Zealand Dollar",
-
-"OMR": "ر.ع. Omani Rial",
-
-"PAB": "B/. Panamanian Balboa",
-"PEN": "S/ Peruvian Sol",
-"PGK": "K Papua New Guinean Kina",
-"PHP": "₱ Philippine Peso",
-"PKR": "₨ Pakistani Rupee",
-"PLN": "zł Polish Zloty",
-"PYG": "₲ Paraguayan Guaraní",
-
-"QAR": "QR Qatari Riyal",
-
-"RON": "lei Romanian Leu",
-"RSD": "дин Serbian Dinar",
-"RUB": "₽ Russian Ruble",
-"RWF": "FRw Rwandan Franc",
-
-"SAR": "﷼ Saudi Riyal",
-"SBD": "$ Solomon Islands Dollar",
-"SCR": "₨ Seychellois Rupee",
-"SDG": "ج.س Sudanese Pound",
-"SEK": "kr Swedish Krona",
-"SGD": "S$ Singapore Dollar",
-"SHP": "£ Saint Helena Pound",
-"SLE": "Le Sierra Leonean Leone",
-"SLL": "Le Sierra Leonean Leone (Legacy)",
-"SOS": "Sh Somali Shilling",
-"SRD": "$ Surinamese Dollar",
-"SSP": "£ South Sudanese Pound",
-"STN": "Db São Tomé and Príncipe Dobra",
-"SVC": "$ Salvadoran Colón",
-"SYP": "£ Syrian Pound",
-"SZL": "E Swazi Lilangeni",
-
-"THB": "฿ Thai Baht",
-"TJS": "ЅМ Tajikistani Somoni",
-"TMT": "m Turkmenistani Manat",
-"TND": "د.ت Tunisian Dinar",
-"TOP": "T$ Tongan Paʻanga",
-"TRY": "₺ Turkish Lira",
-"TTD": "TT$ Trinidad and Tobago Dollar",
-"TWD": "NT$ New Taiwan Dollar",
-"TZS": "TSh Tanzanian Shilling",
-
-"UAH": "₴ Ukrainian Hryvnia",
-"UGX": "USh Ugandan Shilling",
-"USD": "$ US Dollar",
-"UYU": "$U Uruguayan Peso",
-"UZS": "лв Uzbekistani Som",
-
-"VES": "Bs.S Venezuelan Bolívar",
-"VND": "₫ Vietnamese Dong",
-"VUV": "VT Vanuatu Vatu",
-
-"WST": "WS$ Samoan Tālā",
-
-"XAF": "FCFA Central African CFA Franc",
-"XCD": "$ East Caribbean Dollar",
-"XDR": "SDR Special Drawing Rights",
-"XCG": "ƒ Caribbean Guilder",
-"XOF": "CFA West African CFA Franc",
-"XPF": "₣ CFP Franc",
-
-"YER": "﷼ Yemeni Rial",
-
-"ZAR": "R South African Rand",
-"ZMW": "ZK Zambian Kwacha",
-"ZWG": "ZiG Zimbabwe Gold",
+        "USD": "$ US Dollar",
+        "EUR": "€ Euro",
+        "GBP": "£ British Pound",
+        "JPY": "¥ Japanese Yen",
+        "CAD": "C$ Canadian Dollar",
+        "AUD": "A$ Australian Dollar",
+        "TRY": "₺ Turkish Lira"
     };
 
-    // Default Fallback Airline & Hotel Miles/Points Valuations (USD per Point)
     let milesPrograms = {
         "USD": 1.0,
         "Delta SkyMiles": 0.012,
         "United MileagePlus": 0.0135,
-        "American Airlines AAdvantage": 0.015,
-        "Southwest Rapid Rewards": 0.013,
-        "JetBlue TrueBlue": 0.013,
-        "Alaska Mileage Plan": 0.015,
-        "Air Canada Aeroplan": 0.014,
-        "British Airways Executive Club": 0.012,
-        "Avianca LifeMiles": 0.013,
-        "World of Hyatt": 0.017,
-        "Marriott Bonvoy": 0.007,
-        "Hilton Honors": 0.005,
-        "IHG One Rewards": 0.005,
-        "Choice Privileges": 0.006,
-        "Wyndham Rewards": 0.009,
-        "Chase Ultimate Rewards": 0.0175,
-        "American Express Membership Rewards": 0.017,
-        "Capital One Miles": 0.015,
-        "Citi ThankYou Rewards": 0.015
+        "American Airlines AAdvantage": 0.015
     };
 
-    // Dynamic Tracking IP structures
     let networkTracker = {
         ip: "Resolving...",
         city: "Locating...",
@@ -1654,21 +1484,16 @@ document.addEventListener("DOMContentLoaded", () => {
         org: "Identifying ISP..."
     };
 
-    // Filter legacy pairs
     let rawFavorites = JSON.parse(localStorage.getItem("metric_favorites_pairs")) || [];
     let favorites = rawFavorites.filter(key => key.includes("|") && (key.startsWith("Currency|") || key.startsWith("Miles|")));
     localStorage.setItem("metric_favorites_pairs", JSON.stringify(favorites));
 
-    // Stored Translation Favorites
     let translationFavorites = JSON.parse(localStorage.getItem("metric_translation_favorites")) || [];
-
-    // History logs & default configurations
     let sessionHistory = JSON.parse(localStorage.getItem("metric_session_history")) || [];
     let currentTrendIndex = 0;
     let autoplayInterval = null;
     let activeHubTab = "favorites"; 
 
-    // System configurations
     let activeTheme = localStorage.getItem("metric_theme") || "pink";
     let customAccentHex = localStorage.getItem("metric_custom_accent") || "#a020f0";
     let plottingMode = localStorage.getItem("metric_plotting_mode") || "auto"; 
@@ -1677,112 +1502,47 @@ document.addEventListener("DOMContentLoaded", () => {
     let privacyLevel = localStorage.getItem("metric_privacy_level") !== null ? parseInt(localStorage.getItem("metric_privacy_level")) : null;
 
     const units = {
-        Length: {
-            "Meters": 1,
-            "Kilometers": 1000,
-            "Centimeters": 0.01,
-            "Millimeters": 0.001,
-            "Micrometers": 0.000001,
-            "Nanometers": 0.000000001,
-            "Miles": 1609.344,
-            "Yards": 0.9144,
-            "Feet": 0.3048,
-            "Inches": 0.0254,
-            "Nautical Miles": 1852,
-            "Light Years": 9460730472580800
-        },
-        Weight: {
-            "Kilograms": 1,
-            "Grams": 0.001,
-            "Milligrams": 0.000001,
-            "Micrograms": 0.000000001,
-            "Metric Tons": 1000,
-            "Pounds": 0.453592,
-            "Ounces": 0.0283495,
-            "Stone": 6.35029,
-            "Carats": 0.0002
-        },
-        Volume: {
-            "Liters": 1,
-            "Milliliters": 0.001,
-            "Cubic Meters": 1000,
-            "US Gallons": 3.78541,
-            "US Quarts": 0.946353,
-            "US Pints": 0.473176,
-            "US Cups": 0.24,
-            "US Fluid Ounces": 0.0295735,
-            "UK Gallons": 4.54609
-        },
+        Length: { "Meters": 1, "Kilometers": 1000, "Centimeters": 0.01, "Miles": 1609.344, "Feet": 0.3048, "Inches": 0.0254 },
+        Weight: { "Kilograms": 1, "Grams": 0.001, "Pounds": 0.453592, "Ounces": 0.0283495 },
+        Volume: { "Liters": 1, "Milliliters": 0.001, "US Gallons": 3.78541, "US Cups": 0.24 },
         Temp: ["Celsius", "Fahrenheit", "Kelvin"]
     };
 
     const translationLanguages = {
         "English": "en", "Spanish": "es", "French": "fr", "German": "de",
         "Italian": "it", "Portuguese": "pt", "Japanese": "ja", "Korean": "ko",
-        "Hindi": "hi", "Chinese (Simplified)": "zh", "Arabic": "ar",
-        "Russian": "ru", "Dutch": "nl", "Swedish": "sv", "Norwegian": "no",
-        "Finnish": "fi", "Turkish": "tr", "Polish": "pl", "Czech": "cs",
-        "Greek": "el", "Hebrew": "he", "Thai": "th", "Vietnamese": "vi",
-        "Indonesian": "id"
+        "Turkish": "tr"
     };
 
     const categoryIndexes = {
-        "Currency": 0,
-        "Miles": 1,
-        "Length": 2,
-        "Weight": 3,
-        "Volume": 4,
-        "Temp": 5,
-        "Translate": 6
+        "Currency": 0, "Miles": 1, "Length": 2, "Weight": 3, "Volume": 4, "Temp": 5, "Translate": 6
     };
 
-    // Utility: Extract 3-letter currency code or normalized key
     function extractCode(val) {
         if (!val) return "";
         let trimmed = val.trim();
-        // Check if trimmed starts with a known 3-4 letter currency code followed by space, bracket, or string end
         let match = trimmed.match(/^([A-Za-z]{3,4})(?:\s|\(|$)/);
-        if (match && currencyNames[match[1].toUpperCase()]) {
-            return match[1].toUpperCase();
-        }
+        if (match && currencyNames[match[1].toUpperCase()]) return match[1].toUpperCase();
         return trimmed;
     }
 
-    // Helper to support URL Query Params like metric.luxworldplus.com/?m=currency&_USD_EUR_1
     function parseURLParameters() {
         const urlParams = new URLSearchParams(window.location.search);
         let categoryArg = urlParams.get("m");
         let queryData = null;
-
-        urlParams.forEach((val, key) => {
-            if (key.startsWith("_")) {
-                queryData = key.substring(1); 
-            }
-        });
-
-        if (!categoryArg && window.location.search.includes("_")) {
-            categoryArg = "currency";
-        }
-
+        urlParams.forEach((val, key) => { if (key.startsWith("_")) queryData = key.substring(1); });
+        if (!categoryArg && window.location.search.includes("_")) categoryArg = "currency";
         if (categoryArg) {
             const catLower = categoryArg.toLowerCase();
             let matchedCategory = "Currency";
-            if (catLower.includes("mile") || catLower.includes("point")) matchedCategory = "Miles";
+            if (catLower.includes("mile")) matchedCategory = "Miles";
             else if (catLower.includes("len")) matchedCategory = "Length";
             else if (catLower.includes("weight")) matchedCategory = "Weight";
             else if (catLower.includes("vol")) matchedCategory = "Volume";
             else if (catLower.includes("temp")) matchedCategory = "Temp";
             else if (catLower.includes("trans")) matchedCategory = "Translate";
-
-            let p1 = null, p2 = null, p3 = null;
-            if (queryData) {
-                const parts = queryData.split("_");
-                p1 = parts[0] ? decodeURIComponent(parts[0]) : null;
-                p2 = parts[1] ? decodeURIComponent(parts[1]) : null;
-                p3 = parts[2] ? decodeURIComponent(parts[2]) : null;
-            }
-
-            return { category: matchedCategory, from: p1, to: p2, amount: p3 };
+            const parts = queryData ? queryData.split("_") : [];
+            return { category: matchedCategory, from: parts[0] || null, to: parts[1] || null, amount: parts[2] || null };
         }
         return null;
     }
@@ -1790,123 +1550,58 @@ document.addEventListener("DOMContentLoaded", () => {
     async function fetchMilesFromGoogleSheet() {
         try {
             const response = await fetch(GOOGLE_SHEET_CSV_URL);
-            if (!response.ok) throw new Error("Google Sheet network fetch status was not OK");
+            if (!response.ok) return;
             const csvText = await response.text();
-            parseMilesCSV(csvText);
-        } catch (error) {
-            console.warn("Direct Google Sheet fetch unavailable or CORS limited. Utilizing default valuations:", error);
-        }
-    }
-
-    function parseMilesCSV(csvText) {
-        const lines = csvText.split(/\r?\n/).filter(line => line.trim() !== "");
-        if (lines.length < 2) return;
-
-        function parseCSVLine(text) {
-            const result = [];
-            let cur = '';
-            let inQuotes = false;
-            for (let i = 0; i < text.length; i++) {
-                const char = text[i];
-                if (char === '"' || char === "'") {
-                    inQuotes = !inQuotes;
-                } else if (char === ',' && !inQuotes) {
-                    result.push(cur.trim());
-                    cur = '';
-                } else {
-                    cur += char;
-                }
+            const lines = csvText.split(/\r?\n/).filter(l => l.trim());
+            if (lines.length < 2) return;
+            const parsed = { "USD": 1.0 };
+            for (let i = 1; i < lines.length; i++) {
+                const cols = lines[i].split(",");
+                const name = (cols[0] || "").replace(/^["']|["']$/g, "").trim();
+                const val = parseFloat((cols[1] || "").replace(/[^0-9.]/g, ""));
+                if (name && !isNaN(val) && val > 0) parsed[name] = val > 0.1 ? val / 100 : val;
             }
-            result.push(cur.trim());
-            return result;
-        }
-
-        const headers = parseCSVLine(lines[0]).map(h => h.toLowerCase().replace(/[^a-z0-9]/g, ''));
-        
-        let nameIdx = headers.findIndex(h => h.includes("program") || h.includes("airline") || h.includes("hotel") || h.includes("name") || h.includes("currency") || h.includes("loyalty"));
-        let valIdx = headers.findIndex(h => h.includes("val") || h.includes("cent") || h.includes("usd") || h.includes("cpp") || h.includes("rate") || h.includes("price"));
-
-        if (nameIdx === -1) nameIdx = 0;
-        if (valIdx === -1) valIdx = 1;
-
-        const parsedPrograms = {
-            "USD": 1.0
-        };
-
-        for (let i = 1; i < lines.length; i++) {
-            const row = parseCSVLine(lines[i]);
-            if (!row[nameIdx]) continue;
-            
-            const rawName = row[nameIdx].replace(/^["']|["']$/g, '');
-            const rawVal = parseFloat((row[valIdx] || '').replace(/[^0-9.]/g, ''));
-
-            if (!rawName || isNaN(rawVal) || rawVal <= 0) continue;
-
-            const usdRate = rawVal > 0.1 ? rawVal / 100 : rawVal;
-            parsedPrograms[rawName] = usdRate;
-        }
-
-        if (Object.keys(parsedPrograms).length > 1) {
-            milesPrograms = parsedPrograms;
-            if (currentCategory === "Miles") {
-                const savedFrom = localStorage.getItem("metric_from_Miles");
-                const savedTo = localStorage.getItem("metric_to_Miles");
-                populateSelects(Object.keys(milesPrograms), savedFrom || Object.keys(milesPrograms)[1] || "Delta", savedTo || "USD");
-            }
-        }
+            if (Object.keys(parsed).length > 1) milesPrograms = parsed;
+        } catch {}
     }
 
     function randomEmail() {
         const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
-        const rand = Array.from({ length: 12 }, () =>
-            chars[Math.floor(Math.random() * chars.length)]
-        ).join("");
+        const rand = Array.from({ length: 12 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
         return `${rand}@luxworldplus.com`;
     }
 
     function getDeviceOS() {
         const ua = navigator.userAgent;
         if (/windows/i.test(ua)) return "Windows OS";
-        if (/macintosh|mac os x/i.test(ua)) return "macOS Intel/ARM";
+        if (/macintosh|mac os x/i.test(ua)) return "macOS";
         if (/android/i.test(ua)) return "Android OS";
         if (/iphone|ipad|ipod/i.test(ua)) return "Apple iOS";
-        if (/linux/i.test(ua)) return "Linux Kernel Platform";
-        return "Generic Standard Terminal";
+        return "Standard Terminal";
     }
 
     function getMostTranslatedLanguage() {
-        if (!translationFavorites || translationFavorites.length === 0) return "None";
+        if (!translationFavorites.length) return "None";
         const counts = {};
-        translationFavorites.forEach(item => {
-            counts[item.to] = (counts[item.to] || 0) + 1;
-        });
-        let maxLang = "None";
-        let maxCount = 0;
-        for (const lang in counts) {
-            if (counts[lang] > maxCount) {
-                maxCount = counts[lang];
-                maxLang = lang;
-            }
-        }
-        return `${maxLang} (${maxCount} tracks)`;
+        translationFavorites.forEach(item => { counts[item.to] = (counts[item.to] || 0) + 1; });
+        const top = Object.entries(counts).sort((a, b) => b[1] - a[1])[0];
+        return top ? `${top[0]} (${top[1]} tracks)` : "None";
     }
 
     function lightenHex(hex, percent) {
-        let num = parseInt(hex.replace("#",""), 16),
-            amt = Math.round(2.55 * percent),
-            R = (num >> 16) + amt,
-            G = (num >> 8 & 0x00FF) + amt,
-            B = (num & 0x0000FF) + amt;
-        return "#" + (0x1000000 + (R < 255 ? R < 0 ? 0 : R : 255) * 0x10000 + (G < 255 ? G < 0 ? 0 : G : 255) * 0x100 + (B < 255 ? B < 0 ? 0 : B : 255)).toString(16).slice(1);
+        let num = parseInt(hex.replace("#",""), 16), amt = Math.round(2.55 * percent);
+        const clamp = v => Math.min(255, Math.max(0, v));
+        const R = clamp((num >> 16) + amt);
+        const G = clamp((num >> 8 & 0x00FF) + amt);
+        const B = clamp((num & 0x0000FF) + amt);
+        return "#" + (0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1);
     }
 
     function applyTheme(themeName, customColor = null) {
         activeTheme = themeName;
         localStorage.setItem("metric_theme", themeName);
-        
         [themePink, themeWhite, themeBlack, themeCustom].forEach(btn => btn.classList.remove("active"));
         customColorRow.style.display = "none";
-
         if (themeName === "pink") {
             themePink.classList.add("active");
             document.documentElement.style.setProperty('--bg', '#0a0014');
@@ -1916,9 +1611,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.documentElement.style.setProperty('--accent2', '#d46bff');
             document.documentElement.style.setProperty('--slider-bg', '#2a0040');
             document.documentElement.style.setProperty('--border-color', '#3a0058');
-            document.documentElement.style.setProperty('--shadow-color', 'rgba(0, 0, 0, 0.4)');
-        } 
-        else if (themeName === "white") {
+        } else if (themeName === "white") {
             themeWhite.classList.add("active");
             document.documentElement.style.setProperty('--bg', '#f5f3f8');
             document.documentElement.style.setProperty('--card', '#ffffff');
@@ -1927,9 +1620,7 @@ document.addEventListener("DOMContentLoaded", () => {
             document.documentElement.style.setProperty('--accent2', '#c04ff2');
             document.documentElement.style.setProperty('--slider-bg', '#eae2f6');
             document.documentElement.style.setProperty('--border-color', '#d0c4e8');
-            document.documentElement.style.setProperty('--shadow-color', 'rgba(100, 80, 120, 0.15)');
-        } 
-        else if (themeName === "black") {
+        } else if (themeName === "black") {
             themeBlack.classList.add("active");
             document.documentElement.style.setProperty('--bg', '#000000');
             document.documentElement.style.setProperty('--card', '#0e0e0e');
@@ -1938,202 +1629,92 @@ document.addEventListener("DOMContentLoaded", () => {
             document.documentElement.style.setProperty('--accent2', '#bd64ff');
             document.documentElement.style.setProperty('--slider-bg', '#181525');
             document.documentElement.style.setProperty('--border-color', '#26213a');
-            document.documentElement.style.setProperty('--shadow-color', 'rgba(0, 0, 0, 0.8)');
-        } 
-        else if (themeName === "custom") {
+        } else {
             themeCustom.classList.add("active");
             customColorRow.style.display = "flex";
             const hex = customColor || customAccentHex;
             customAccentHex = hex;
             localStorage.setItem("metric_custom_accent", hex);
-            
-            const accent2 = lightenHex(hex, 25);
-            const sliderBg = lightenHex(hex, -55);
-            const borderCol = lightenHex(hex, -40);
-
             document.documentElement.style.setProperty('--bg', '#07020d');
             document.documentElement.style.setProperty('--card', '#11061f');
             document.documentElement.style.setProperty('--text', '#f1e6ff');
             document.documentElement.style.setProperty('--accent', hex);
-            document.documentElement.style.setProperty('--accent2', accent2);
-            document.documentElement.style.setProperty('--slider-bg', sliderBg);
-            document.documentElement.style.setProperty('--border-color', borderCol);
-            document.documentElement.style.setProperty('--shadow-color', 'rgba(0, 0, 0, 0.5)');
+            document.documentElement.style.setProperty('--accent2', lightenHex(hex, 25));
+            document.documentElement.style.setProperty('--slider-bg', lightenHex(hex, -55));
+            document.documentElement.style.setProperty('--border-color', lightenHex(hex, -40));
         }
-        
-        updateTelemetryMetrics();
     }
 
-    // Modal Controls
     openSettingsBtn.addEventListener("click", () => {
         startSectionSelect.value = defaultStartingTab;
         historyCapInput.value = sessionCap;
         customAccentPicker.value = customAccentHex;
-        
-        if (plottingMode === "auto") {
-            plotOptAuto.classList.add("active");
-            plotOptManual.classList.remove("active");
-        } else {
-            plotOptAuto.classList.remove("active");
-            plotOptManual.classList.add("active");
-        }
-
-        updateTelemetryMetrics();
+        plotOptAuto.classList.toggle("active", plottingMode === "auto");
+        plotOptManual.classList.toggle("active", plottingMode !== "auto");
         settingsModal.style.display = "flex";
     });
+    closeSettingsBtn.addEventListener("click", () => settingsModal.style.display = "none");
+    settingsModal.addEventListener("click", e => { if (e.target === settingsModal) settingsModal.style.display = "none"; });
 
-    closeSettingsBtn.addEventListener("click", () => {
-        settingsModal.style.display = "none";
-    });
-
-    settingsModal.addEventListener("click", (e) => {
-        if (e.target === settingsModal) {
-            settingsModal.style.display = "none";
-        }
-    });
-
-    openProBtn.addEventListener("click", () => {
-        proModal.style.display = "flex";
-    });
-
-    closeProBtn.addEventListener("click", () => {
-        proModal.style.display = "none";
-    });
-
-    closeProDoneBtn.addEventListener("click", () => {
-        proModal.style.display = "none";
-    });
-
-    proModal.addEventListener("click", (e) => {
-        if (e.target === proModal) {
-            proModal.style.display = "none";
-        }
-    });
+    openProBtn.addEventListener("click", () => proModal.style.display = "flex");
+    closeProBtn.addEventListener("click", () => proModal.style.display = "none");
+    closeProDoneBtn.addEventListener("click", () => proModal.style.display = "none");
+    proModal.addEventListener("click", e => { if (e.target === proModal) proModal.style.display = "none"; });
 
     themePink.addEventListener("click", () => { applyTheme("pink"); triggerDataSyncPipeline(); });
     themeWhite.addEventListener("click", () => { applyTheme("white"); triggerDataSyncPipeline(); });
     themeBlack.addEventListener("click", () => { applyTheme("black"); triggerDataSyncPipeline(); });
     themeCustom.addEventListener("click", () => { applyTheme("custom"); triggerDataSyncPipeline(); });
-    customAccentPicker.addEventListener("input", (e) => applyTheme("custom", e.target.value));
+    customAccentPicker.addEventListener("input", e => applyTheme("custom", e.target.value));
 
-    plotOptAuto.addEventListener("click", () => {
-        plottingMode = "auto";
-        localStorage.setItem("metric_plotting_mode", "auto");
-        plotOptAuto.classList.add("active");
-        plotOptManual.classList.remove("active");
-        configurePlottingControls();
-    });
+    plotOptAuto.addEventListener("click", () => { plottingMode = "auto"; localStorage.setItem("metric_plotting_mode", "auto"); plotOptAuto.classList.add("active"); plotOptManual.classList.remove("active"); configurePlottingControls(); });
+    plotOptManual.addEventListener("click", () => { plottingMode = "manual"; localStorage.setItem("metric_plotting_mode", "manual"); plotOptAuto.classList.remove("active"); plotOptManual.classList.add("active"); configurePlottingControls(); });
+    startSectionSelect.addEventListener("change", e => { defaultStartingTab = e.target.value; localStorage.setItem("metric_start_tab", defaultStartingTab); });
+    historyCapInput.addEventListener("input", e => { const cap = Math.min(10000, Math.max(3, parseInt(e.target.value) || 7)); sessionCap = cap; localStorage.setItem("metric_session_cap", cap); });
+    resetSystemBtn.addEventListener("click", () => confirmModal.style.display = "flex");
+    confirmCancelBtn.addEventListener("click", () => confirmModal.style.display = "none");
+    confirmProceedBtn.addEventListener("click", () => { localStorage.clear(); location.reload(); });
 
-    plotOptManual.addEventListener("click", () => {
-        plottingMode = "manual";
-        localStorage.setItem("metric_plotting_mode", "manual");
-        plotOptAuto.classList.remove("active");
-        plotOptManual.classList.add("active");
-        configurePlottingControls();
-    });
-
-    startSectionSelect.addEventListener("change", (e) => {
-        defaultStartingTab = e.target.value;
-        localStorage.setItem("metric_start_tab", defaultStartingTab);
-    });
-
-    historyCapInput.addEventListener("input", (e) => {
-        let cap = parseInt(e.target.value);
-        if (isNaN(cap) || cap < 3) cap = 3;
-        if (cap > 10000) cap = 10000;
-        sessionCap = cap;
-        localStorage.setItem("metric_session_cap", cap);
-    });
-
-    resetSystemBtn.addEventListener("click", () => {
-        confirmModal.style.display = "flex";
-    });
-
-    confirmCancelBtn.addEventListener("click", () => {
-        confirmModal.style.display = "none";
-    });
-
-    confirmProceedBtn.addEventListener("click", () => {
-        localStorage.clear();
-        location.reload();
-    });
-
-    function showToast(message) {
-        toastMessage.textContent = message;
+    function showToast(msg) {
+        toastMessage.textContent = msg;
         toastMessage.style.display = "block";
-        setTimeout(() => {
-            toastMessage.style.display = "none";
-        }, 3000);
+        setTimeout(() => toastMessage.style.display = "none", 3000);
     }
 
     function configurePlottingControls() {
-        if (plottingMode === "manual" && activeHubTab === "history") {
-            recordActionContainer.style.display = "block";
-            if (currentCategory === "Currency" || currentCategory === "Miles") {
-                recordCurrentRatesBtn.disabled = false;
-                recordCurrentRatesBtn.title = "Log current rates to history log";
-            } else {
-                recordCurrentRatesBtn.disabled = true;
-                recordCurrentRatesBtn.title = "Can only record historical data when using Currency or Miles category";
-            }
-        } else {
-            recordActionContainer.style.display = "none";
-        }
+        recordActionContainer.style.display = (plottingMode === "manual" && activeHubTab === "history") ? "block" : "none";
+        recordCurrentRatesBtn.disabled = !(currentCategory === "Currency" || currentCategory === "Miles");
     }
 
     function saveState() {
         localStorage.setItem("metric_category", currentCategory);
-        if (currentCategory !== "Translate") {
-            localStorage.setItem("metric_amount", amountInput.value);
-        } else {
-            localStorage.setItem("metric_translate_text", translateText.value);
-        }
+        if (currentCategory !== "Translate") localStorage.setItem("metric_amount", amountInput.value);
+        else localStorage.setItem("metric_translate_text", translateText.value);
         localStorage.setItem(`metric_from_${currentCategory}`, extractCode(fromInput.value));
         localStorage.setItem(`metric_to_${currentCategory}`, extractCode(toInput.value));
-        updateTelemetryMetrics();
     }
 
     function populateSelects(list, defaultFrom, defaultTo) {
         fromList.innerHTML = "";
         toList.innerHTML = "";
-        
         list.forEach(item => {
-            let displayVal = item;
-            
-            if (currentCategory === "Currency") {
-                const desc = currencyNames[item];
-                displayVal = desc ? `${item} (${desc})` : item;
-            }
-            
-            fromList.innerHTML += `<option value="${displayVal}">${displayVal}</option>`;
-            toList.innerHTML += `<option value="${displayVal}">${displayVal}</option>`;
+            const label = currentCategory === "Currency" && currencyNames[item] ? `${item} (${currencyNames[item]})` : item;
+            fromList.innerHTML += `<option value="${label}">${label}</option>`;
+            toList.innerHTML += `<option value="${label}">${label}</option>`;
         });
-        
-        let cleanDefaultFrom = extractCode(defaultFrom);
-        let cleanDefaultTo = extractCode(defaultTo);
-
-        let matchFrom = list.find(i => extractCode(i) === cleanDefaultFrom) || defaultFrom || list[0];
-        let matchTo = list.find(i => extractCode(i) === cleanDefaultTo) || defaultTo || list[1] || list[0];
-        
-        fromInput.value = extractCode(matchFrom);
-        toInput.value = extractCode(matchTo);
+        fromInput.value = extractCode(defaultFrom || list[0] || "");
+        toInput.value = extractCode(defaultTo || list[1] || list[0] || "");
     }
 
-    // Normalizes typed/selected input from option "USD ($ US Dollar)" to "USD" automatically
     function normalizeCurrencyInput(inputEl) {
-        let raw = inputEl.value;
-        if (!raw) return;
-        let code = extractCode(raw);
-        if (currentCategory === "Currency") {
-            const matchedCurrency = currencyList.find(c => c.toUpperCase() === code.toUpperCase());
-            if (matchedCurrency) {
-                inputEl.value = matchedCurrency;
-            }
+        const code = extractCode(inputEl.value);
+        if (currentCategory === "Currency" && currencyList.some(c => c.toUpperCase() === code.toUpperCase())) {
+            inputEl.value = code.toUpperCase();
         }
     }
 
     function evalLocalCurrencyShortcut() {
-        let currentFrom = extractCode(fromInput.value);
+        const currentFrom = extractCode(fromInput.value);
         if (currentCategory === "Currency" && currentFrom !== detectedLocalCurrency) {
             detectedLocalCodeSpan.textContent = detectedLocalCurrency;
             localHelper.style.display = "flex";
@@ -2142,48 +1723,19 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     }
 
-    function getPairKey(category, fromUnit, toUnit) {
-        return `${category}|${extractCode(fromUnit)}|${extractCode(toUnit)}`;
-    }
-
-    function parsePairKey(key) {
-        const parts = key.split("|");
-        return {
-            category: parts[0],
-            from: parts[1],
-            to: parts[2]
-        };
-    }
+    function getPairKey(category, fromUnit, toUnit) { return `${category}|${extractCode(fromUnit)}|${extractCode(toUnit)}`; }
+    function parsePairKey(key) { const [category, from, to] = key.split("|"); return { category, from, to }; }
 
     function updateFavoriteStars() {
-        const fromVal = extractCode(fromInput.value);
-        const toVal = extractCode(toInput.value);
-        const currentKey = getPairKey(currentCategory, fromVal, toVal);
-
+        const key = getPairKey(currentCategory, fromInput.value, toInput.value);
         if (currentCategory === "Currency" || currentCategory === "Miles") {
             favPairBtn.style.display = "flex";
             copyTranslateBtn.style.display = "none";
-            if (favorites.includes(currentKey)) {
-                favPairBtn.classList.add("active");
-            } else {
-                favPairBtn.classList.remove("active");
-            }
+            favPairBtn.classList.toggle("active", favorites.includes(key));
         } else if (currentCategory === "Translate") {
             const hasResult = resultBox.textContent && !resultBox.textContent.startsWith("Please") && !resultBox.textContent.startsWith("Translating") && !resultBox.textContent.startsWith("Error");
             favPairBtn.style.display = hasResult ? "flex" : "none";
             copyTranslateBtn.style.display = hasResult ? "flex" : "none";
-
-            if (hasResult) {
-                const srcText = translateText.value.trim();
-                const isSaved = translationFavorites.some(item => item.source === srcText && item.from === fromVal && item.to === toVal);
-                if (isSaved) {
-                    favPairBtn.classList.add("active");
-                } else {
-                    favPairBtn.classList.remove("active");
-                }
-            } else {
-                favPairBtn.classList.remove("active");
-            }
         } else {
             favPairBtn.style.display = "none";
             copyTranslateBtn.style.display = "none";
@@ -2192,292 +1744,90 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function toggleFavoriteCurrentPair() {
         if (currentCategory === "Currency" || currentCategory === "Miles") {
-            const fromVal = extractCode(fromInput.value);
-            const toVal = extractCode(toInput.value);
-            if (!fromVal || !toVal) return;
-
-            const key = getPairKey(currentCategory, fromVal, toVal);
+            const key = getPairKey(currentCategory, fromInput.value, toInput.value);
             const idx = favorites.indexOf(key);
-
-            if (idx > -1) {
-                favorites.splice(idx, 1);
-                if (currentTrendIndex >= favorites.length && favorites.length > 0) {
-                    currentTrendIndex = favorites.length - 1;
-                }
-            } else {
-                favorites.push(key);
-                currentTrendIndex = favorites.length - 1;
-            }
-
+            if (idx > -1) favorites.splice(idx, 1);
+            else favorites.push(key);
             localStorage.setItem("metric_favorites_pairs", JSON.stringify(favorites));
-            updateFavoriteStars();
-            renderTrendsCarousel();
-            renderActivePanel();
-            setupAutoplay();
-            triggerDataSyncPipeline();
+            updateFavoriteStars(); renderTrendsCarousel(); renderActivePanel(); setupAutoplay(); triggerDataSyncPipeline();
         } else if (currentCategory === "Translate") {
-            toggleFavoriteTranslation();
+            const src = translateText.value.trim(), res = resultBox.textContent.trim();
+            if (!src || !res) return;
+            translationFavorites.unshift({ id: Date.now(), source: src, result: res, from: fromInput.value, to: toInput.value });
+            localStorage.setItem("metric_translation_favorites", JSON.stringify(translationFavorites));
+            renderTranslationFavorites(); showToast("Translation saved!");
         }
-    }
-
-    function toggleFavoriteTranslation() {
-        const sourceText = translateText.value.trim();
-        const translatedText = resultBox.textContent.trim();
-        const fromLang = fromInput.value;
-        const toLang = toInput.value;
-
-        if (!sourceText || !translatedText) return;
-
-        const existingIdx = translationFavorites.findIndex(
-            item => item.source === sourceText && item.from === fromLang && item.to === toLang
-        );
-
-        if (existingIdx > -1) {
-            translationFavorites.splice(existingIdx, 1);
-            showToast("Translation removed from favorites.");
-        } else {
-            translationFavorites.unshift({
-                id: Date.now(),
-                source: sourceText,
-                result: translatedText,
-                from: fromLang,
-                to: toLang
-            });
-            showToast("Translation added to favorites!");
-        }
-
-        localStorage.setItem("metric_translation_favorites", JSON.stringify(translationFavorites));
-        updateFavoriteStars();
-        renderTranslationFavorites();
-        triggerDataSyncPipeline();
     }
 
     function calculateLiveRate(category, rawFrom, rawTo) {
-        const from = extractCode(rawFrom);
-        const to = extractCode(rawTo);
-
-        if (category === "Currency") {
-            if (!latestRates[from] || !latestRates[to]) return "N/A";
-            return (latestRates[to] / latestRates[from]).toFixed(4);
-        } else if (category === "Miles") {
-            const fromRate = milesPrograms[from] !== undefined ? milesPrograms[from] : (latestRates[from] ? (1 / latestRates[from]) : null);
-            const toRate = milesPrograms[to] !== undefined ? milesPrograms[to] : (latestRates[to] ? (1 / latestRates[to]) : null);
-
-            if (fromRate === null || toRate === null || toRate === 0) return "N/A";
-            const relativeRate = fromRate / toRate;
-            return relativeRate < 0.001 ? relativeRate.toExponential(4) : relativeRate.toFixed(4);
-        } else if (category === "Temp" || category === "Translate") {
-            return "Convert";
-        } else {
-            const baseRates = units[category];
-            if (!baseRates || !baseRates[from] || !baseRates[to]) return "N/A";
-            const rate = baseRates[from] / baseRates[to];
-            return rate < 0.001 ? rate.toExponential(4) : rate.toFixed(4);
-        }
+        const from = extractCode(rawFrom), to = extractCode(rawTo);
+        if (category === "Currency") return (latestRates[from] && latestRates[to]) ? (latestRates[to] / latestRates[from]).toFixed(4) : "N/A";
+        if (category === "Miles") return (milesPrograms[from] && milesPrograms[to]) ? (milesPrograms[from] / milesPrograms[to]).toFixed(4) : "N/A";
+        if (category === "Temp" || category === "Translate") return "Convert";
+        const base = units[category];
+        return (base && base[from] && base[to]) ? (base[from] / base[to]).toFixed(4) : "N/A";
     }
 
     function generateRealHistorySparkline(favKey) {
-        let historyRates = sessionHistory
-            .slice()
-            .reverse()
-            .map(s => parseFloat(s.rates[favKey]))
-            .filter(val => !isNaN(val) && isFinite(val));
-
-        const fallbackRate = parseFloat(calculateLiveRate(parsePairKey(favKey).category, parsePairKey(favKey).from, parsePairKey(favKey).to));
-
-        if (historyRates.length === 0) {
-            historyRates = [fallbackRate, fallbackRate];
-        } else if (historyRates.length === 1) {
-            historyRates.unshift(historyRates[0]);
-        }
-
-        const latest = historyRates[historyRates.length - 1];
-        const oldest = historyRates[0];
-        const isUp = latest >= oldest;
-
-        const minY = Math.min(...historyRates);
-        const maxY = Math.max(...historyRates);
-        const range = maxY - minY || 1;
-
-        const points = historyRates.map((rate, i) => {
-            const x = (i / (historyRates.length - 1)) * 100;
-            const y = 22 - ((rate - minY) / range) * 19; 
-            return `${x.toFixed(1)},${y.toFixed(1)}`;
-        }).join(" ");
-
-        return { points, isUp };
+        let vals = sessionHistory.slice().reverse().map(s => parseFloat(s.rates[favKey])).filter(v => !isNaN(v));
+        if (!vals.length) vals = [1, 1];
+        if (vals.length === 1) vals.unshift(vals[0]);
+        const min = Math.min(...vals), max = Math.max(...vals), range = max - min || 1;
+        const points = vals.map((v, i) => `${((i / (vals.length - 1)) * 100).toFixed(1)},${(22 - ((v - min) / range) * 19).toFixed(1)}`).join(" ");
+        return { points, isUp: vals[vals.length - 1] >= vals[0] };
     }
 
     function setupAutoplay() {
         clearInterval(autoplayInterval);
-        if (favorites.length > 1) {
-            autoplayInterval = setInterval(() => {
-                navigateTrends(1);
-            }, 10000); 
-        }
-    }
-
-    function navigateTrends(direction) {
-        if (favorites.length === 0) return;
-        currentTrendIndex = (currentTrendIndex + direction + favorites.length) % favorites.length;
-        renderTrendsCarousel();
-    }
-
-    function handleManualNavigation(direction) {
-        navigateTrends(direction);
-        setupAutoplay();
-    }
-
-    function invertFavoritePair(key) {
-        const { category, from, to } = parsePairKey(key);
-        const newKey = getPairKey(category, to, from);
-        
-        const idx = favorites.indexOf(key);
-        if (idx > -1) {
-            favorites[idx] = newKey;
-            localStorage.setItem("metric_favorites_pairs", JSON.stringify(favorites));
-            updateFavoriteStars();
-            renderTrendsCarousel();
-            renderActivePanel();
-            triggerDataSyncPipeline();
-        }
+        if (favorites.length > 1) autoplayInterval = setInterval(() => { currentTrendIndex = (currentTrendIndex + 1) % favorites.length; renderTrendsCarousel(); }, 10000);
     }
 
     function renderTrendsCarousel() {
         carouselContainer.innerHTML = "";
         carouselDots.innerHTML = "";
-
-        if (favorites.length === 0) {
-            carouselContainer.innerHTML = `
-                <div class="empty-prompt">
-                    No active trends. Star conversions below to track rates!
-                </div>
-            `;
-            carouselPrevBtn.style.opacity = "0.3";
-            carouselPrevBtn.style.pointerEvents = "none";
-            carouselNextBtn.style.opacity = "0.3";
-            carouselNextBtn.style.pointerEvents = "none";
+        if (!favorites.length) {
+            carouselContainer.innerHTML = `<div class="empty-prompt">No active trends. Star conversions below to track rates!</div>`;
             return;
         }
-
-        carouselPrevBtn.style.opacity = "1";
-        carouselPrevBtn.style.pointerEvents = "auto";
-        carouselNextBtn.style.opacity = "1";
-        carouselNextBtn.style.pointerEvents = "auto";
-
-        if (currentTrendIndex >= favorites.length) {
-            currentTrendIndex = 0;
-        }
-
+        if (currentTrendIndex >= favorites.length) currentTrendIndex = 0;
         const favKey = favorites[currentTrendIndex];
         const { category, from, to } = parsePairKey(favKey);
-        const liveRate = calculateLiveRate(category, from, to);
-        const inverseRate = calculateLiveRate(category, to, from);
-
-        const trendData = generateRealHistorySparkline(favKey);
-
+        const trend = generateRealHistorySparkline(favKey);
         const card = document.createElement("div");
         card.className = "carousel-card";
-        
         card.innerHTML = `
             <div class="card-header">
                 <span class="card-currency">${from} / ${to}</span>
                 <span class="card-category-badge">${category}</span>
-                <div class="card-actions">
-                    <button class="card-action-btn invert-btn" title="Invert this pair">⇅</button>
-                    <button class="card-action-btn delete" title="Remove favorite">×</button>
-                </div>
+                <div class="card-actions"><button class="card-action-btn delete">×</button></div>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-end;">
                 <div>
-                    <div class="card-rate">1 ${from} = ${liveRate}</div>
-                    <div class="card-inverse-rate">1 ${to} = ${inverseRate}</div>
+                    <div class="card-rate">1 ${from} = ${calculateLiveRate(category, from, to)}</div>
+                    <div class="card-inverse-rate">1 ${to} = ${calculateLiveRate(category, to, from)}</div>
                 </div>
-                <svg viewBox="0 0 100 25" style="width: 80px; height: 24px; margin-bottom: 8px;">
-                    <polyline points="${trendData.points}" style="fill:none; stroke:${trendData.isUp ? 'var(--success)' : 'var(--danger)'}; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 0 1.5px ${trendData.isUp ? 'var(--success)' : 'var(--danger)'})"></polyline>
+                <svg viewBox="0 0 100 25" style="width:80px; height:24px;">
+                    <polyline points="${trend.points}" style="fill:none; stroke:${trend.isUp ? 'var(--success)' : 'var(--danger)'}; stroke-width:2;"></polyline>
                 </svg>
             </div>
         `;
-
-        card.querySelector(".delete").addEventListener("click", (e) => {
-            e.stopPropagation();
-            toggleFavoriteByKey(favKey);
-        });
-
-        card.querySelector(".invert-btn").addEventListener("click", (e) => {
-            e.stopPropagation();
-            invertFavoritePair(favKey);
-        });
-
-        card.addEventListener("click", () => {
-            const activeIndex = categoryIndexes[category] ?? 0;
-            setCategory(category, activeIndex, false);
-            populateSelects(
-                category === "Currency" ? currencyList : 
-                (category === "Miles" ? Object.keys(milesPrograms) :
-                (category === "Temp" ? units.Temp : Object.keys(units[category]))), 
-                from, to
-            );
-            saveState();
-            updateFavoriteStars();
-            evalLocalCurrencyShortcut();
-            if (amountInput.value) {
-                convert();
-            }
-        });
-
+        card.querySelector(".delete").addEventListener("click", e => { e.stopPropagation(); favorites.splice(currentTrendIndex, 1); localStorage.setItem("metric_favorites_pairs", JSON.stringify(favorites)); renderTrendsCarousel(); renderActivePanel(); });
         carouselContainer.appendChild(card);
-
-        favorites.forEach((_, idx) => {
-            const dot = document.createElement("div");
-            dot.className = `carousel-dot ${idx === currentTrendIndex ? 'active' : ''}`;
-            dot.addEventListener("click", () => {
-                currentTrendIndex = idx;
-                renderTrendsCarousel();
-                setupAutoplay();
-            });
-            carouselDots.appendChild(dot);
-        });
-    }
-
-    function toggleFavoriteByKey(key) {
-        const idx = favorites.indexOf(key);
-        if (idx > -1) {
-            favorites.splice(idx, 1);
-            if (currentTrendIndex >= favorites.length && favorites.length > 0) {
-                currentTrendIndex = favorites.length - 1;
-            }
-        }
-        localStorage.setItem("metric_favorites_pairs", JSON.stringify(favorites));
-        updateFavoriteStars();
-        renderTrendsCarousel();
-        renderActivePanel();
-        setupAutoplay();
-        triggerDataSyncPipeline();
     }
 
     window.setCategory = function(cat, index, clearInputs = true) {
         currentCategory = cat;
-        
-        const tabNodes = document.querySelectorAll(".tab");
-        if (tabNodes[index]) {
-            sliderHighlight.style.transform = `translateX(${index * 100}%)`;
-        }
+        const tabs = document.querySelectorAll(".tab");
+        if (tabs[index]) sliderHighlight.style.transform = `translateX(${index * 100}%)`;
         resultBox.textContent = "";
-        copyTranslateBtn.style.display = "none";
-        
-        if (clearInputs) {
-            amountInput.value = "";
-            translateText.value = "";
-        }
-
+        if (clearInputs) { amountInput.value = ""; translateText.value = ""; }
         const savedFrom = localStorage.getItem(`metric_from_${cat}`);
         const savedTo = localStorage.getItem(`metric_to_${cat}`);
-
         if (cat === "Translate") {
             amountInput.parentElement.style.display = "none";
             translateTextRow.style.display = "flex";
             localHelper.style.display = "none";
+            externalFeesSection.style.display = "none";
             mainTitle.textContent = "On‑The‑Fly Translator";
             document.getElementById("convert").textContent = "Translate";
             populateSelects(Object.keys(translationLanguages), savedFrom || "English", savedTo || "Spanish");
@@ -2485,760 +1835,187 @@ document.addEventListener("DOMContentLoaded", () => {
             amountInput.parentElement.style.display = "flex";
             translateTextRow.style.display = "none";
             localHelper.style.display = "none";
+            externalFeesSection.style.display = "none";
             mainTitle.textContent = "Miles & Points Converter";
             document.getElementById("convert").textContent = "Convert Miles";
-            populateSelects(Object.keys(milesPrograms), savedFrom || "Delta", savedTo || "USD");
+            populateSelects(Object.keys(milesPrograms), savedFrom || "Delta SkyMiles", savedTo || "USD");
         } else {
             amountInput.parentElement.style.display = "flex";
             translateTextRow.style.display = "none";
             document.getElementById("convert").textContent = "Convert";
-
             if (cat === "Currency") {
                 mainTitle.textContent = "Currency Converter";
+                externalFeesSection.style.display = "block";
                 populateSelects(currencyList, savedFrom || detectedLocalCurrency, savedTo || "EUR");
                 evalLocalCurrencyShortcut();
             } else {
                 localHelper.style.display = "none";
-                if (cat === "Length") {
-                    mainTitle.textContent = "Length Converter";
-                    populateSelects(Object.keys(units.Length), savedFrom || "Meters", savedTo || "Feet");
-                } else if (cat === "Weight") {
-                    mainTitle.textContent = "Weight Converter";
-                    populateSelects(Object.keys(units.Weight), savedFrom || "Kilograms", savedTo || "Pounds");
-                } else if (cat === "Volume") {
-                    mainTitle.textContent = "Volume Converter";
-                    populateSelects(Object.keys(units.Volume), savedFrom || "Liters", savedTo || "US Gallons");
-                } else if (cat === "Temp") {
-                    mainTitle.textContent = "Temperature Converter";
-                    populateSelects(units.Temp, savedFrom || "Celsius", savedTo || "Fahrenheit");
-                }
+                externalFeesSection.style.display = "none";
+                mainTitle.textContent = `${cat} Converter`;
+                populateSelects(cat === "Temp" ? units.Temp : Object.keys(units[cat]), savedFrom, savedTo);
             }
         }
-
-        saveState();
-        updateFavoriteStars();
-        configurePlottingControls();
-        updateTelemetryMetrics();
-        triggerDataSyncPipeline();
-    }
+        saveState(); updateFavoriteStars(); configurePlottingControls();
+    };
 
     async function convert() {
-        const rawFrom = fromInput.value;
-        const rawTo = toInput.value;
-
+        const rawFrom = fromInput.value, rawTo = toInput.value;
         if (currentCategory === "Translate") {
-            const text = translateText.value;
-            const srcCode = translationLanguages[rawFrom];
-            const targetCode = translationLanguages[rawTo];
-
-            if (!text.trim()) {
-                resultBox.textContent = "Please enter text to translate.";
-                return;
-            }
-            if (!srcCode || !targetCode) {
-                resultBox.textContent = "Please select valid languages.";
-                return;
-            }
-
+            const text = translateText.value.trim();
+            if (!text) { resultBox.textContent = "Please enter text to translate."; return; }
             resultBox.textContent = "Translating...";
-            copyTranslateBtn.style.display = "none";
-
             try {
-                const email = randomEmail();
-                const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${srcCode}|${targetCode}&de=${email}`;
-                
-                const res = await fetch(url);
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${translationLanguages[rawFrom] || "en"}|${translationLanguages[rawTo] || "es"}&de=${randomEmail()}`);
                 const data = await res.json();
-                
-                let translated = data.responseData.translatedText;
-                resultBox.textContent = translated;
-
+                resultBox.textContent = data.responseData.translatedText;
                 updateFavoriteStars();
-            } catch (e) {
-                resultBox.textContent = "Error: Translation service busy. Try again.";
-                copyTranslateBtn.style.display = "none";
-            }
-            saveState();
+            } catch { resultBox.textContent = "Error: Translation service busy."; }
             return;
         }
-
         const amount = parseFloat(amountInput.value || 1);
-        const from = extractCode(rawFrom);
-        const to = extractCode(rawTo);
-
-        if (currentCategory === "Miles") {
-            const fromRate = milesPrograms[from] !== undefined ? milesPrograms[from] : (milesPrograms[rawFrom] !== undefined ? milesPrograms[rawFrom] : (latestRates[from] ? (1 / latestRates[from]) : null));
-            const toRate = milesPrograms[to] !== undefined ? milesPrograms[to] : (milesPrograms[rawTo] !== undefined ? milesPrograms[rawTo] : (latestRates[to] ? (1 / latestRates[to]) : null));
-
-            if (fromRate === null) return resultBox.textContent = "Please select correct program codes.";
-            if (toRate === null) return resultBox.textContent = "Please select correct program codes.";
-
-            const totalUsdValue = amount * fromRate;
-            let converted = totalUsdValue / toRate;
-            let valCents = (fromRate * 100).toFixed(2);
-
-            let formattedVal = converted >= 1000 ? Math.round(converted).toLocaleString() : converted.toFixed(2);
-            resultBox.innerHTML = `${amount.toLocaleString()} ${from} = <span style="color:#fff; font-weight:bold;">${formattedVal} ${to}</span><br><span style="font-size:13px; opacity:0.8;">Valuation: ${valCents}¢ per point/mile ($${totalUsdValue.toFixed(2)} USD value)</span>`;
-            saveState();
-            triggerDataSyncPipeline();
-            return;
-        }
-
+        const from = extractCode(rawFrom), to = extractCode(rawTo);
         let converted = 0;
-
         if (currentCategory === "Currency") {
-            // Strict currency code validation check
-            const isValidFrom = currencyList.some(c => c.toUpperCase() === from);
-            const isValidTo = currencyList.some(c => c.toUpperCase() === to);
-
-            if (!isValidFrom || !isValidTo) {
-                return resultBox.textContent = "Please select correct currency codes (e.g. USD, EUR, JPY).";
+            if (!latestRates[from] || !latestRates[to]) { resultBox.textContent = "Please select correct currency codes."; return; }
+            converted = amount * (latestRates[to] / latestRates[from]);
+            if (enableExternalFees.checked) {
+                const discountPct = Math.max(0, Math.min(100, parseFloat(discountPctInput.value) || 0));
+                const bankFeePct = Math.max(0, Math.min(100, parseFloat(bankFeePctInput.value) || 0));
+                const flatFee = Math.max(0, parseFloat(flatFeeInput.value) || 0);
+                const afterDiscount = converted * (1 - discountPct / 100);
+                const bankFee = afterDiscount * (bankFeePct / 100);
+                const finalTotal = afterDiscount + bankFee + flatFee;
+                resultBox.innerHTML = `${amount} ${from} = <b>${finalTotal.toFixed(2)} ${to}</b><div style="font-size:12px; opacity:0.85; margin-top:6px;">Base: ${converted.toFixed(2)} ${to} • Discount: -${(converted - afterDiscount).toFixed(2)} • Bank Fee: +${bankFee.toFixed(2)} • Flat: +${flatFee.toFixed(2)}</div>`;
+                saveState(); return;
             }
-
-            let fromKey = currencyList.find(k => k.toUpperCase() === from) || from;
-            let toKey = currencyList.find(k => k.toUpperCase() === to) || to;
-
-            if (!latestRates[fromKey] || !latestRates[toKey]) {
-                try {
-                    const res = await fetch(API + fromKey);
-                    const data = await res.json();
-                    if (!data || !data.rates || !data.rates[toKey]) {
-                        return resultBox.textContent = "Please select correct currency codes.";
-                    }
-                    const rate = data.rates[toKey];
-                    converted = amount * rate;
-                } catch {
-                    return resultBox.textContent = "Please select correct currency codes.";
-                }
-            } else {
-                const rate = latestRates[toKey] / latestRates[fromKey];
-                converted = amount * rate;
-            }
-        } 
-        else if (currentCategory === "Length" || currentCategory === "Weight" || currentCategory === "Volume") {
-            const baseRates = units[currentCategory];
-            if (!baseRates[rawFrom] || !baseRates[rawTo]) {
-                return resultBox.textContent = "Please select valid units from the dropdown.";
-            }
-            const valInBase = amount * baseRates[rawFrom]; 
-            converted = valInBase / baseRates[rawTo];      
-        } 
-        else if (currentCategory === "Temp") {
-            if (!units.Temp.includes(rawFrom) || !units.Temp.includes(rawTo)) {
-                return resultBox.textContent = "Please select valid temperature units.";
-            }
+            resultBox.textContent = `${amount} ${from} = ${converted.toFixed(2)} ${to}`;
+        } else if (currentCategory === "Miles") {
+            const fromR = milesPrograms[from], toR = milesPrograms[to];
+            if (!fromR || !toR) { resultBox.textContent = "Please select correct program codes."; return; }
+            converted = (amount * fromR) / toR;
+            resultBox.textContent = `${amount} ${from} = ${converted.toFixed(2)} ${to}`;
+        } else if (currentCategory === "Temp") {
             if (rawFrom === rawTo) converted = amount;
-            else if (rawFrom === "Celsius" && rawTo === "Fahrenheit") converted = (amount * 9/5) + 32;
-            else if (rawFrom === "Celsius" && rawTo === "Kelvin") converted = amount + 273.15;
-            else if (rawFrom === "Fahrenheit" && rawTo === "Celsius") converted = (amount - 32) * 5/9;
-            else if (rawFrom === "Fahrenheit" && rawTo === "Kelvin") converted = (amount - 32) * 5/9 + 273.15;
-            else if (rawFrom === "Kelvin" && rawTo === "Celsius") converted = amount - 273.15;
-            else if (rawFrom === "Kelvin" && rawTo === "Fahrenheit") converted = (amount - 273.15) * 9/5 + 32;
-        }
-
-        let formattedStr = converted;
-        if (currentCategory === "Currency") {
-            formattedStr = converted.toFixed(2);
+            else if (rawFrom === "Celsius" && rawTo === "Fahrenheit") converted = (amount * 9 / 5) + 32;
+            else if (rawFrom === "Fahrenheit" && rawTo === "Celsius") converted = (amount - 32) * 5 / 9;
+            else converted = amount;
+            resultBox.textContent = `${amount} ${rawFrom} = ${converted.toFixed(2)} ${rawTo}`;
         } else {
-            formattedStr = Math.round(converted * 100000000) / 100000000;
+            const base = units[currentCategory];
+            converted = (amount * base[rawFrom]) / base[rawTo];
+            resultBox.textContent = `${amount} ${rawFrom} = ${converted.toFixed(4)} ${rawTo}`;
         }
-
-        resultBox.textContent = `${amount} ${from} = ${formattedStr} ${to}`;
         saveState();
-        triggerDataSyncPipeline();
-    }
-
-    function copyResult() {
-        const textToCopy = resultBox.textContent;
-        if (!textToCopy || textToCopy.startsWith("Please") || textToCopy.startsWith("Translating") || textToCopy.startsWith("Error")) return;
-
-        executeClipboardCopy(textToCopy);
     }
 
     function executeClipboardCopy(text) {
-        const tempTextArea = document.createElement("textarea");
-        tempTextArea.value = text;
-        document.body.appendChild(tempTextArea);
-        tempTextArea.select();
-        try {
-            document.execCommand('copy');
-            showToast("Copied to clipboard!");
-        } catch (err) {
-            console.error("Iframe Clipboard execution failed:", err);
-        }
-        document.body.removeChild(tempTextArea);
+        const el = document.createElement("textarea");
+        el.value = text;
+        document.body.appendChild(el);
+        el.select();
+        try { document.execCommand("copy"); showToast("Copied to clipboard!"); } catch {}
+        document.body.removeChild(el);
     }
 
     async function detectLocalCurrency() {
         try {
             const res = await fetch("https://ipapi.co/json/");
-            if (!res.ok) throw new Error("Geo IP service unreachable");
             const data = await res.json();
-            if (data && data.currency) {
-                networkTracker.ip = data.ip || "Unknown IP";
-                networkTracker.city = data.city || "Unknown City";
-                networkTracker.region = data.region || "Unknown Region";
-                networkTracker.country = data.country_name || "Unknown Country";
-                networkTracker.org = data.org || "Unknown Service ISP";
-                
-                updateTelemetryMetrics();
-                triggerDataSyncPipeline();
-                return data.currency;
-            }
-        } catch (err) {
-            console.warn("Could not determine local currency via IP, using standard fallback:", err);
-        }
+            if (data?.currency) { networkTracker = { ip: data.ip || "Unknown", city: data.city || "", region: data.region || "", country: data.country_name || "", org: data.org || "" }; return data.currency; }
+        } catch {}
         return "USD";
     }
 
     function recordSessionSnapshot(isManual = false) {
-        if (isManual && currentCategory !== "Currency" && currentCategory !== "Miles") {
-            showToast("Can only record session rates while in Currency or Miles mode.");
-            return;
-        }
-
-        const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-        const dateStr = new Date().toLocaleDateString([], { month: 'short', day: 'numeric' });
-        
-        const snapshot = {
-            sessionLabel: `${dateStr} @ ${timeStr}`,
-            rates: {}
-        };
-
-        favorites.forEach(favKey => {
-            const { category, from, to } = parsePairKey(favKey);
-            snapshot.rates[favKey] = calculateLiveRate(category, from, to);
-        });
-
-        if (favorites.length === 0) {
-            if (isManual) {
-                showToast("Please star at least one conversion pair first!");
-            }
-            return;
-        }
-
-        if (sessionHistory.length > 0) {
-            const lastSession = sessionHistory[0];
-            const lastKeys = Object.keys(lastSession.rates || {});
-            const currentKeys = Object.keys(snapshot.rates);
-            const keysChanged = lastKeys.length !== currentKeys.length || !currentKeys.every(k => lastKeys.includes(k));
-
-            let rateChanged = false;
-
-            if (keysChanged) {
-                rateChanged = true;
-            } else {
-                for (const favKey of favorites) {
-                    const prevVal = parseFloat(lastSession.rates[favKey]);
-                    const newVal = parseFloat(snapshot.rates[favKey]);
-
-                    if (!isNaN(prevVal) && !isNaN(newVal)) {
-                        if (Math.abs(newVal - prevVal) > 0.00001) {
-                            rateChanged = true;
-                            break;
-                        }
-                    } else if (isNaN(prevVal) && !isNaN(newVal)) {
-                        rateChanged = true;
-                        break;
-                    }
-                }
-            }
-
-            if (!rateChanged && !isManual) {
-                console.log("Ignored identical session snapshot to protect historical logs.");
-                return;
-            }
-        }
-
+        if (!favorites.length) { if (isManual) showToast("Star a pair first!"); return; }
+        const snapshot = { sessionLabel: new Date().toLocaleTimeString(), rates: {} };
+        favorites.forEach(k => { const p = parsePairKey(k); snapshot.rates[k] = calculateLiveRate(p.category, p.from, p.to); });
         sessionHistory.unshift(snapshot);
-        if (sessionHistory.length > sessionCap) {
-            sessionHistory = sessionHistory.slice(0, sessionCap);
-        }
-
+        sessionHistory = sessionHistory.slice(0, sessionCap);
         localStorage.setItem("metric_session_history", JSON.stringify(sessionHistory));
-        
-        if (isManual) {
-            showToast("Rates logged successfully!");
-            renderActivePanel();
-            renderTrendsCarousel();
-            triggerDataSyncPipeline();
-        }
+        if (isManual) { showToast("Rates logged!"); renderActivePanel(); renderTrendsCarousel(); }
     }
 
     function renderActivePanel() {
         panelView.innerHTML = "";
-        
         if (activeHubTab === "favorites") {
-            tabFavorites.classList.add("active");
-            tabHistory.classList.remove("active");
-
-            if (favorites.length === 0) {
-                panelView.innerHTML = `<div class="empty-prompt">No custom favorite registry items are currently tracked.</div>`;
-                return;
-            }
-
-            const table = document.createElement("table");
-            table.className = "hub-table";
-            table.innerHTML = `
-                <thead>
-                    <tr>
-                        <th>Saved Unit Pair</th>
-                        <th>Direct Value</th>
-                        <th>Inverse Value</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody id="favTableBody"></tbody>
-            `;
-
-            panelView.appendChild(table);
-            const tbody = document.getElementById("favTableBody");
-
-            favorites.forEach(favKey => {
-                const { category, from, to } = parsePairKey(favKey);
-                const directVal = calculateLiveRate(category, from, to);
-                const inverseVal = calculateLiveRate(category, to, from);
-
-                const row = document.createElement("tr");
-                row.innerHTML = `
-                    <td style="font-weight:bold; color:var(--text);">${from} ➔ ${to}</td>
-                    <td>1 = ${directVal}</td>
-                    <td>1 = ${inverseVal}</td>
-                    <td><button class="hub-load-btn" data-key="${favKey}">Load</button></td>
-                `;
-
-                row.querySelector(".hub-load-btn").addEventListener("click", () => {
-                    const activeIndex = categoryIndexes[category] ?? 0;
-                    setCategory(category, activeIndex, false);
-                    populateSelects(
-                        category === "Currency" ? currencyList : 
-                        (category === "Miles" ? Object.keys(milesPrograms) :
-                        (category === "Temp" ? units.Temp : Object.keys(units[category]))), 
-                        from, to
-                    );
-                    saveState();
-                    updateFavoriteStars();
-                    evalLocalCurrencyShortcut();
-                });
-
-                tbody.appendChild(row);
-            });
-
-        } else if (activeHubTab === "history") {
-            tabFavorites.classList.remove("active");
-            tabHistory.classList.add("active");
-
-            if (favorites.length === 0) {
-                panelView.innerHTML = `<div class="empty-prompt">No saved favorite pairs. Star conversions to log loading trends.</div>`;
-                return;
-            }
-
-            if (sessionHistory.length === 0) {
-                panelView.innerHTML = `<div class="empty-prompt">No session logs captured. Tap "Record Current Rates" to plot rates!</div>`;
-                return;
-            }
-
-            const table = document.createElement("table");
-            table.className = "hub-table";
-            
-            let headerCells = `<th>Session Landmark</th>`;
-            favorites.forEach(favKey => {
-                const { from, to } = parsePairKey(favKey);
-                headerCells += `<th>${from}/${to}</th>`;
-            });
-            if (plottingMode === "manual") {
-                headerCells += `<th style="text-align:right;">Action</th>`;
-            }
-
-            table.innerHTML = `
-                <thead>
-                    <tr>${headerCells}</tr>
-                </thead>
-                <tbody id="historyTableBody"></tbody>
-            `;
-
-            panelView.appendChild(table);
-            const tbody = document.getElementById("historyTableBody");
-
-            sessionHistory.forEach((session, sessionIdx) => {
-                const row = document.createElement("tr");
-                let cells = `<td style="font-size:11px; opacity:0.8;">${session.sessionLabel}</td>`;
-                
-                favorites.forEach(favKey => {
-                    const currentRecordedRate = (session.rates && session.rates[favKey] !== undefined) 
-                        ? session.rates[favKey] 
-                        : calculateLiveRate(parsePairKey(favKey).category, parsePairKey(favKey).from, parsePairKey(favKey).to);
-                    cells += `<td>${currentRecordedRate}</td>`;
-                });
-
-                if (plottingMode === "manual") {
-                    cells += `<td style="text-align:right;"><button class="card-action-btn delete delete-session-btn" title="Delete snapshot">🗑️</button></td>`;
-                }
-
-                row.innerHTML = cells;
-
-                if (plottingMode === "manual") {
-                    row.querySelector(".delete-session-btn").addEventListener("click", () => {
-                        sessionHistory.splice(sessionIdx, 1);
-                        localStorage.setItem("metric_session_history", JSON.stringify(sessionHistory));
-                        renderActivePanel();
-                        renderTrendsCarousel();
-                        showToast("Session snapshot deleted.");
-                    });
-                }
-
-                tbody.appendChild(row);
-            });
+            tabFavorites.classList.add("active"); tabHistory.classList.remove("active");
+            if (!favorites.length) { panelView.innerHTML = `<div class="empty-prompt">No custom favorite registry items.</div>`; return; }
+            panelView.innerHTML = `<table class="hub-table"><thead><tr><th>Pair</th><th>Direct</th><th>Inverse</th></tr></thead><tbody>${favorites.map(k => { const p = parsePairKey(k); return `<tr><td>${p.from} ➔ ${p.to}</td><td>1 = ${calculateLiveRate(p.category, p.from, p.to)}</td><td>1 = ${calculateLiveRate(p.category, p.to, p.from)}</td></tr>`; }).join("")}</tbody></table>`;
+        } else {
+            tabFavorites.classList.remove("active"); tabHistory.classList.add("active");
+            if (!sessionHistory.length) { panelView.innerHTML = `<div class="empty-prompt">No session logs captured.</div>`; return; }
+            panelView.innerHTML = `<table class="hub-table"><thead><tr><th>Time</th><th>Snapshot</th></tr></thead><tbody>${sessionHistory.map(s => `<tr><td>${s.sessionLabel}</td><td>${Object.values(s.rates).join(", ")}</td></tr>`).join("")}</tbody></table>`;
         }
     }
 
     function renderTranslationFavorites() {
-        translationFavView.innerHTML = "";
-
-        if (translationFavorites.length === 0) {
-            translationFavView.innerHTML = `<div class="empty-prompt">No saved translations. Translate text and tap the star (★) to save!</div>`;
-            return;
-        }
-
-        translationFavorites.forEach((item) => {
-            const card = document.createElement("div");
-            card.className = "trans-card";
-            card.innerHTML = `
-                <div class="trans-card-header">
-                    <span>${item.from} ➔ ${item.to}</span>
-                    <div style="display: flex; gap: 4px;">
-                        <button class="card-action-btn load-btn" title="Load into translator" style="padding:0; width:22px; height:22px;">🔄</button>
-                        <button class="card-action-btn copy-btn" title="Copy translated text" style="padding:0; width:22px; height:22px;">📋</button>
-                        <button class="card-action-btn delete-btn" title="Remove translation" style="padding:0; width:22px; height:22px;">🗑️</button>
-                    </div>
-                </div>
-                <div class="trans-card-text" style="opacity:0.7; font-size:12px; font-style:italic; border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom:4px; margin-bottom:4px;">
-                    ${escapeHTML(item.source)}
-                </div>
-                <div class="trans-card-translation">
-                    ${escapeHTML(item.result)}
-                </div>
-            `;
-
-            card.querySelector(".load-btn").addEventListener("click", () => {
-                setCategory("Translate", 6, false);
-                fromInput.value = item.from;
-                toInput.value = item.to;
-                translateText.value = item.source;
-                resultBox.textContent = item.result;
-                saveState();
-                updateFavoriteStars();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            });
-
-            card.querySelector(".copy-btn").addEventListener("click", () => {
-                executeClipboardCopy(item.result);
-            });
-
-            card.querySelector(".delete-btn").addEventListener("click", () => {
-                const idx = translationFavorites.findIndex(f => f.id === item.id);
-                if (idx > -1) {
-                    translationFavorites.splice(idx, 1);
-                    localStorage.setItem("metric_translation_favorites", JSON.stringify(translationFavorites));
-                    renderTranslationFavorites();
-                    updateFavoriteStars();
-                    showToast("Translation removed.");
-                    triggerDataSyncPipeline();
-                }
-            });
-
-            translationFavView.appendChild(card);
-        });
+        translationFavView.innerHTML = translationFavorites.length
+            ? translationFavorites.map(item => `<div class="trans-card"><div class="trans-card-header"><span>${item.from} ➔ ${item.to}</span></div><div class="trans-card-text">${item.source}</div><div class="trans-card-translation">${item.result}</div></div>`).join("")
+            : `<div class="empty-prompt">No saved translations.</div>`;
     }
-
-    function escapeHTML(str) {
-        return str.replace(/[&<>'"]/g, 
-            tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
-        );
-    }
-
-    function updateTelemetryMetrics() {}
 
     window.setPrivacyLevel = function(level) {
         privacyLevel = level;
         localStorage.setItem("metric_privacy_level", level);
-        
-        document.querySelectorAll(".privacy-card-option").forEach(card => {
-            card.classList.remove("active");
-        });
-        document.getElementById(`privacyLevel${level}`).classList.add("active");
-
-        updateTelemetryMetrics();
+        document.querySelectorAll(".privacy-card-option").forEach((el, i) => el.classList.toggle("active", 3 - i === level));
         triggerDataSyncPipeline();
-    }
+    };
 
     function triggerDataSyncPipeline(showBanner = false) {
-        if (privacyLevel === null) return; 
-
-        if (privacyLevel === 0) {
-            telemetryStatus.textContent = "Opted-Out 🔴";
-            telemetryStatus.style.color = "var(--danger)";
-            return;
-        }
-
-        telemetryStatus.textContent = "Syncing... 🟡";
-        telemetryStatus.style.color = "#fbbf24";
-
-        let payloadCategory = "nan";
-        let payloadTheme = "nan";
-        let payloadLang = "nan";
-        let payloadIP = "nan";
-        let payloadGeo = "nan";
-        let payloadReferrer = "nan";
-        let payloadFavCount = "nan";
-        let payloadFavList = "nan";
-        let payloadISP = "nan";
-        let payloadOS = "nan";
-
-        const mostTransLang = getMostTranslatedLanguage();
-        const favCurrenciesText = favorites.map(f => {
-            const parts = f.split('|');
-            return parts.length >= 3 ? `${parts[1]}->${parts[2]}` : f;
-        }).join(', ') || "None Tracked";
-
-        const systemPlatform = getDeviceOS();
-        const referrerVal = document.referrer || "Direct Address Access";
-        const currentDomain = window.location.hostname || "metric.luxworldplus.com";
-
-        if (privacyLevel === 3) {
-            payloadCategory = currentCategory;
-            payloadTheme = activeTheme;
-            payloadLang = mostTransLang;
-            payloadIP = networkTracker.ip;
-            payloadGeo = `${networkTracker.city}, ${networkTracker.region}, ${networkTracker.country}`;
-            payloadReferrer = referrerVal;
-            payloadFavCount = favorites.length;
-            payloadFavList = favCurrenciesText;
-            payloadISP = networkTracker.org;
-            payloadOS = systemPlatform;
-        } 
-        else if (privacyLevel === 2) {
-            payloadCategory = currentCategory;
-            payloadTheme = activeTheme;
-            payloadLang = mostTransLang;
-            if (networkTracker.ip && networkTracker.ip.includes(".")) {
-                const parts = networkTracker.ip.split(".");
-                payloadIP = `${parts[0]}.${parts[1]}.${parts[2]}.xxx`;
-            } else {
-                payloadIP = "Masked IP";
-            }
-            payloadGeo = `${networkTracker.region}, ${networkTracker.country}`;
-            payloadReferrer = referrerVal;
-            payloadFavCount = favorites.length;
-            payloadFavList = favCurrenciesText;
-            payloadISP = networkTracker.org;
-            payloadOS = systemPlatform;
-        } 
-        else if (privacyLevel === 1) {
-            payloadCategory = currentCategory;
-        }
-
-        const telemetryPayload = {
-            "entry.363871374": payloadCategory,
-            "entry.1437633765": "M€₺RIC",
-            "entry.1909519017": payloadTheme,
-            "entry.681846125": payloadLang,
-            "entry.1418197005": payloadIP,
-            "entry.1382288186": payloadGeo,
-            "entry.902804761": payloadReferrer,
-            "entry.1507748895": currentDomain,
-            "entry.1351802075": payloadFavCount,
-            "entry.2064539295": payloadFavList,
-            "entry.2020428886": payloadISP,
-            "entry.1878717748": payloadOS
-        };
-
-        const formSubmitBase = "https://docs.google.com/forms/d/e/1FAIpQLSe-LOnlPaQFoxGmE2vcI6mgLO-Tn9s9mhea5vSLqXYt7bsr5g/formResponse";
-        
-        const dataParams = new URLSearchParams();
-        for (const itemKey in telemetryPayload) {
-            dataParams.append(itemKey, telemetryPayload[itemKey]);
-        }
-
-        const silentSubmitUrl = `${formSubmitBase}?${dataParams.toString()}`;
-        invisibleSubmissionFrame.src = silentSubmitUrl;
-
+        if (privacyLevel === null || privacyLevel === 0) return;
+        const params = new URLSearchParams({ "entry.363871374": currentCategory, "entry.1437633765": "M€₺RIC" });
+        invisibleSubmissionFrame.src = `https://docs.google.com/forms/d/e/1FAIpQLSe-LOnlPaQFoxGmE2vcI6mgLO-Tn9s9mhea5vSLqXYt7bsr5g/formResponse?${params.toString()}`;
         telemetryStatus.textContent = "Synced 🟢";
-        telemetryStatus.style.color = "var(--success)";
-        if (showBanner) {
-            showToast("System telemetry records synchronized!");
-        }
+        if (showBanner) showToast("Telemetry synced!");
     }
 
     async function initCurrencies() {
+        applyTheme(activeTheme);
         try {
-            applyTheme(activeTheme);
-
             const res = await fetch(API + "USD");
             const data = await res.json();
             currencyList = Object.keys(data.rates);
             latestRates = data.rates;
-
-            // Direct fetch miles/points values from Google Sheet CSV
-            await fetchMilesFromGoogleSheet();
-
-            // Check for URL parameters (e.g. ?m=currency&_USD_EUR_1)
-            const urlArgs = parseURLParameters();
-
-            const savedFrom = urlArgs?.from || localStorage.getItem(`metric_from_${currentCategory}`);
-            const savedTo = urlArgs?.to || localStorage.getItem(`metric_to_${currentCategory}`);
-            const savedAmount = urlArgs?.amount || localStorage.getItem("metric_amount");
-            const savedTranslateText = localStorage.getItem("metric_translate_text");
-
-            if (savedAmount) amountInput.value = savedAmount;
-            if (savedTranslateText) translateText.value = savedTranslateText;
-
-            detectedLocalCurrency = await detectLocalCurrency();
-            if (!currencyList.includes(detectedLocalCurrency)) {
-                detectedLocalCurrency = "USD";
-            }
-
-            if (urlArgs && urlArgs.category) {
-                currentCategory = urlArgs.category;
-            } else if (!localStorage.getItem("metric_category") && defaultStartingTab) {
-                currentCategory = defaultStartingTab;
-            }
-
-            let initialFrom = savedFrom;
-            
-            if (!initialFrom && currentCategory === "Currency") {
-                initialFrom = detectedLocalCurrency;
-            } else if (!initialFrom) {
-                initialFrom = currentCategory === "Miles" ? "Delta" :
-                              currentCategory === "Length" ? "Meters" :
-                              currentCategory === "Weight" ? "Kilograms" :
-                              currentCategory === "Volume" ? "Liters" : "Celsius";
-            }
-
-            const activeIndex = categoryIndexes[currentCategory] ?? 0;
-            setCategory(currentCategory, activeIndex, false); 
-
-            if (currentCategory === "Currency") {
-                populateSelects(currencyList, initialFrom, savedTo || "EUR");
-                evalLocalCurrencyShortcut();
-            } else if (currentCategory === "Miles") {
-                populateSelects(Object.keys(milesPrograms), initialFrom || "Delta", savedTo || "USD");
-            }
-
-            if (urlArgs) {
-                if (urlArgs.from) fromInput.value = extractCode(urlArgs.from);
-                if (urlArgs.to) toInput.value = extractCode(urlArgs.to);
-                if (urlArgs.amount) amountInput.value = urlArgs.amount;
-                convert();
-            }
-
-            if (plottingMode === "auto") {
-                recordSessionSnapshot();
-            }
-
-            if (privacyLevel === null) {
-                consentBanner.style.display = "block";
-            } else {
-                setPrivacyLevel(privacyLevel);
-            }
-
-            updateFavoriteStars();
-            renderTrendsCarousel();
-            renderActivePanel();
-            renderTranslationFavorites();
-            setupAutoplay();
-            configurePlottingControls();
-
-        } catch (e) {
-            resultBox.textContent = "Error loading initial rate datasets. Check network connection.";
-        }
+        } catch { currencyList = Object.keys(currencyNames); latestRates = { USD: 1, EUR: 0.92 }; }
+        await fetchMilesFromGoogleSheet();
+        detectedLocalCurrency = await detectLocalCurrency();
+        const urlArgs = parseURLParameters();
+        setCategory(urlArgs?.category || currentCategory, categoryIndexes[urlArgs?.category || currentCategory] ?? 0, false);
+        if (plottingMode === "auto") recordSessionSnapshot();
+        if (privacyLevel === null) consentBanner.style.display = "block";
+        else setPrivacyLevel(privacyLevel);
+        updateFavoriteStars(); renderTrendsCarousel(); renderActivePanel(); renderTranslationFavorites(); setupAutoplay();
     }
 
-    consentAcceptBtn.addEventListener("click", () => {
-        consentBanner.style.display = "none";
-        setPrivacyLevel(3); 
+    enableExternalFees.addEventListener("change", () => {
+        enableExternalFees.checked = false;
+        externalFeesFields.style.display = "none";
+        showToast("External Adjustments is a Pro benefit (not free).");
     });
-
-    consentSettingsBtn.addEventListener("click", () => {
-        consentBanner.style.display = "none";
-        privacyLevel = 3; 
-        setPrivacyLevel(3);
-        openSettingsBtn.click();
+    [discountPctInput, bankFeePctInput, flatFeeInput].forEach(el => {
+        el.disabled = true;
     });
+    localStorage.removeItem("metric_ext_fees_enabled");
+    enableExternalFees.checked = false;
+    externalFeesFields.style.display = "none";
 
-    useDetectedLocalCurrencyBtn.addEventListener("click", () => {
-        fromInput.value = detectedLocalCurrency;
-        saveState();
-        evalLocalCurrencyShortcut();
-        updateFavoriteStars();
-        if (amountInput.value) {
-            convert();
-        }
-    });
-
-    swapBtn.addEventListener("click", () => {
-        const temp = fromInput.value;
-        fromInput.value = toInput.value;
-        toInput.value = temp;
-        saveState();
-        updateFavoriteStars();
-        evalLocalCurrencyShortcut();
-        if (currentCategory === "Translate" && translateText.value) {
-            convert();
-        } else if (amountInput.value) {
-            convert();
-        }
-    });
-
+    consentAcceptBtn.addEventListener("click", () => { consentBanner.style.display = "none"; setPrivacyLevel(3); });
+    consentSettingsBtn.addEventListener("click", () => { consentBanner.style.display = "none"; setPrivacyLevel(3); openSettingsBtn.click(); });
+    useDetectedLocalCurrencyBtn.addEventListener("click", () => { fromInput.value = detectedLocalCurrency; saveState(); evalLocalCurrencyShortcut(); if (amountInput.value) convert(); });
+    swapBtn.addEventListener("click", () => { const t = fromInput.value; fromInput.value = toInput.value; toInput.value = t; saveState(); if (amountInput.value || translateText.value) convert(); });
     amountInput.addEventListener("input", saveState);
     translateText.addEventListener("input", saveState);
-    
-    fromInput.addEventListener("input", () => {
-        normalizeCurrencyInput(fromInput);
-        saveState();
-        updateFavoriteStars();
-        evalLocalCurrencyShortcut();
-    });
-    
-    toInput.addEventListener("input", () => {
-        normalizeCurrencyInput(toInput);
-        saveState();
-        updateFavoriteStars();
-    });
-
-    fromInput.addEventListener("change", () => {
-        normalizeCurrencyInput(fromInput);
-    });
-
-    toInput.addEventListener("change", () => {
-        normalizeCurrencyInput(toInput);
-    });
-
+    fromInput.addEventListener("input", () => { normalizeCurrencyInput(fromInput); saveState(); updateFavoriteStars(); evalLocalCurrencyShortcut(); });
+    toInput.addEventListener("input", () => { normalizeCurrencyInput(toInput); saveState(); updateFavoriteStars(); });
     favPairBtn.addEventListener("click", toggleFavoriteCurrentPair);
-    copyTranslateBtn.addEventListener("click", copyResult);
-    carouselPrevBtn.addEventListener("click", () => handleManualNavigation(-1));
-    carouselNextBtn.addEventListener("click", () => handleManualNavigation(1));
-
-    tabFavorites.addEventListener("click", () => {
-        activeHubTab = "favorites";
-        renderActivePanel();
-        configurePlottingControls();
-    });
-
-    tabHistory.addEventListener("click", () => {
-        activeHubTab = "history";
-        renderActivePanel();
-        configurePlottingControls();
-    });
-
-    recordCurrentRatesBtn.addEventListener("click", () => {
-        recordSessionSnapshot(true);
-    });
-
-    forceSyncBtn.addEventListener("click", () => {
-        triggerDataSyncPipeline(true);
-    });
-
+    copyTranslateBtn.addEventListener("click", () => executeClipboardCopy(resultBox.textContent));
+    carouselPrevBtn.addEventListener("click", () => { currentTrendIndex = (currentTrendIndex - 1 + favorites.length) % Math.max(1, favorites.length); renderTrendsCarousel(); });
+    carouselNextBtn.addEventListener("click", () => { currentTrendIndex = (currentTrendIndex + 1) % Math.max(1, favorites.length); renderTrendsCarousel(); });
+    tabFavorites.addEventListener("click", () => { activeHubTab = "favorites"; renderActivePanel(); configurePlottingControls(); });
+    tabHistory.addEventListener("click", () => { activeHubTab = "history"; renderActivePanel(); configurePlottingControls(); });
+    recordCurrentRatesBtn.addEventListener("click", () => recordSessionSnapshot(true));
+    forceSyncBtn.addEventListener("click", () => triggerDataSyncPipeline(true));
     document.getElementById("convert").addEventListener("click", convert);
 
     initCurrencies();
