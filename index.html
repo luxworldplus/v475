@@ -77,6 +77,78 @@
         border-color: var(--accent2);
     }
 
+    .pro-trigger {
+        background: linear-gradient(135deg, var(--accent), var(--accent2));
+        border: 1px solid var(--accent2);
+        color: #fff;
+        padding: 8px 12px;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: bold;
+        transition: all 0.2s ease;
+        width: auto;
+        margin: 0;
+        box-shadow: 0 0 10px rgba(160, 32, 240, 0.35);
+    }
+
+    .pro-trigger:hover {
+        filter: brightness(1.1);
+        transform: translateY(-1px);
+    }
+
+    .pro-feature-card {
+        background: var(--slider-bg);
+        border: 1px solid var(--border-color);
+        border-radius: 10px;
+        padding: 12px 14px;
+        margin-bottom: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .pro-feature-info {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+    }
+
+    .pro-feature-title {
+        font-size: 14px;
+        font-weight: bold;
+        color: var(--text);
+    }
+
+    .pro-feature-desc {
+        font-size: 12px;
+        opacity: 0.8;
+    }
+
+    .pro-badge {
+        font-size: 10px;
+        font-weight: bold;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        white-space: nowrap;
+    }
+
+    .pro-badge.live {
+        background: var(--success);
+        color: #fff;
+    }
+
+    .pro-badge.soon {
+        background: var(--accent);
+        color: #fff;
+    }
+
     .container {
         display: flex;
         width: 100%;
@@ -997,7 +1069,10 @@
 
 <div class="header-bar">
     <div class="logo">M€₺RIC by LUXWORLD+</div>
-    <button class="settings-trigger" id="openSettingsBtn">⚙️ Settings</button>
+    <div style="display: flex; align-items: center; gap: 8px;">
+        <button class="pro-trigger" id="openProBtn">✨ Pro</button>
+        <button class="settings-trigger" id="openSettingsBtn">⚙️ Settings</button>
+    </div>
 </div>
 
 <div class="container">
@@ -1225,6 +1300,52 @@
     </div>
 </div>
 
+<!-- PRO FEATURES MODAL -->
+<div class="settings-modal" id="proModal">
+    <div class="settings-panel">
+        <div class="settings-title">
+            <span>✨ M€₺RIC Pro</span>
+            <button class="settings-close" id="closeProBtn">&times;</button>
+        </div>
+
+        <div class="pro-feature-card">
+            <div class="pro-feature-info">
+                <span class="pro-feature-title">📷 Smart Scan (OCR)</span>
+                <span class="pro-feature-desc">Scan prices, units, and text right from your camera or photo library (works on Android &amp; iPhone).</span>
+            </div>
+            <span class="pro-badge live">Live Now</span>
+        </div>
+
+        <div class="pro-feature-card">
+            <div class="pro-feature-info">
+                <span class="pro-feature-title">🌐 Live Translation</span>
+                <span class="pro-feature-desc">Real-time camera &amp; voice translation directly inside M€₺RIC.</span>
+            </div>
+            <span class="pro-badge soon">Coming Soon</span>
+        </div>
+
+        <div class="pro-feature-card">
+            <div class="pro-feature-info">
+                <span class="pro-feature-title">🔌 External Conversions</span>
+                <span class="pro-feature-desc">Convert seamlessly from external apps, widgets, and browser extensions.</span>
+            </div>
+            <span class="pro-badge soon">Coming Soon</span>
+        </div>
+
+        <a
+            href="https://pro.metric.luxworldplus.com"
+            target="_blank"
+            rel="noopener noreferrer"
+            style="display:block; text-align:center; text-decoration:none; width:100%; padding:12px; background:var(--slider-bg); border:1px solid var(--border-color); border-radius:6px; font-size:14px; font-weight:bold; color:var(--accent2); box-sizing:border-box; margin-bottom:10px;"
+        >Open pro.metric.luxworldplus.com ↗</a>
+        <div style="font-size:11px; opacity:0.75; text-align:center; margin-bottom:10px;">
+            Works across modern browsers once DNS &amp; SSL are active; embedded frames may block external tabs.
+        </div>
+
+        <button id="closeProDoneBtn" style="margin-top: 8px; margin-bottom: 0;">Got it</button>
+    </div>
+</div>
+
 <!-- Non-visible / hidden auto-submission tracking iframe -->
 <iframe id="invisibleSubmissionFrame" name="invisibleSubmissionFrame" style="display:none; width:0; height:0; border:none;"></iframe>
 
@@ -1269,6 +1390,10 @@ document.addEventListener("DOMContentLoaded", () => {
     const openSettingsBtn = document.getElementById("openSettingsBtn");
     const closeSettingsBtn = document.getElementById("closeSettingsBtn");
     const settingsModal = document.getElementById("settingsModal");
+    const openProBtn = document.getElementById("openProBtn");
+    const closeProBtn = document.getElementById("closeProBtn");
+    const closeProDoneBtn = document.getElementById("closeProDoneBtn");
+    const proModal = document.getElementById("proModal");
     const customAccentPicker = document.getElementById("customAccentPicker");
     const customColorRow = document.getElementById("customColorRow");
     const startSectionSelect = document.getElementById("startSectionSelect");
@@ -1864,6 +1989,24 @@ document.addEventListener("DOMContentLoaded", () => {
     settingsModal.addEventListener("click", (e) => {
         if (e.target === settingsModal) {
             settingsModal.style.display = "none";
+        }
+    });
+
+    openProBtn.addEventListener("click", () => {
+        proModal.style.display = "flex";
+    });
+
+    closeProBtn.addEventListener("click", () => {
+        proModal.style.display = "none";
+    });
+
+    closeProDoneBtn.addEventListener("click", () => {
+        proModal.style.display = "none";
+    });
+
+    proModal.addEventListener("click", (e) => {
+        if (e.target === proModal) {
+            proModal.style.display = "none";
         }
     });
 
