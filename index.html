@@ -1336,18 +1336,26 @@
 
         <div class="pro-feature-card">
             <div class="pro-feature-info">
-                <span class="pro-feature-title">🌐 Live Translation</span>
-                <span class="pro-feature-desc">Real-time camera &amp; voice translation directly inside M€₺RIC.</span>
+                <span class="pro-feature-title">🔌 External Conversions</span>
+                <span class="pro-feature-desc">Convert seamlessly from external apps, widgets, and browser extensions.</span>
             </div>
-            <span class="pro-badge soon">Coming Soon</span>
+            <span class="pro-badge live">Live Now</span>
         </div>
 
         <div class="pro-feature-card">
             <div class="pro-feature-info">
-                <span class="pro-feature-title">🏦 External Conversions</span>
-                <span class="pro-feature-desc">Convert seamlessly with extra factors..</span>
+                <span class="pro-feature-title">🌍 Expanded Currency Search</span>
+                <span class="pro-feature-desc">Full currency labels &amp; names for 150+ world currencies. Free version shows labels for the Top 20.</span>
             </div>
-            <span class="pro-badge live">Live Now</span>
+            <span class="pro-badge live">Pro</span>
+        </div>
+
+        <div class="pro-feature-card">
+            <div class="pro-feature-info">
+                <span class="pro-feature-title">🌐 Live Translation</span>
+                <span class="pro-feature-desc">Real-time camera &amp; voice translation directly inside M€₺RIC.</span>
+            </div>
+            <span class="pro-badge soon">Coming Soon</span>
         </div>
 
         <a
@@ -1453,19 +1461,47 @@ document.addEventListener("DOMContentLoaded", () => {
     // Loaded configurations
     let currentCategory = localStorage.getItem("metric_category") || "Currency";
     let currencyList = [];
+    const TOP_20_CURRENCIES = [
+        "USD", "EUR", "GBP", "JPY", "CAD",
+        "AUD", "CHF", "CNY", "HKD", "NZD",
+        "SGD", "SEK", "NOK", "DKK", "MXN",
+        "BRL", "INR", "KRW", "TRY", "ZAR"
+    ];
     let latestRates = {}; // Store USD rates for global calculations
     let detectedLocalCurrency = "USD"; // Holds geo-IP detected currency
 
     // Comprehensive currency name mapping dictionary
     const currencyNames = {
-        "USD": "$ US Dollar",
-        "EUR": "€ Euro",
-        "GBP": "£ British Pound",
-        "JPY": "¥ Japanese Yen",
-        "CAD": "C$ Canadian Dollar",
-        "AUD": "A$ Australian Dollar",
-        "TRY": "₺ Turkish Lira"
+        "USD": "$ US Dollar", "EUR": "€ Euro", "GBP": "£ British Pound", "JPY": "¥ Japanese Yen",
+        "CAD": "C$ Canadian Dollar", "AUD": "A$ Australian Dollar", "CHF": "CHF Swiss Franc",
+        "CNY": "¥ Chinese Yuan", "HKD": "HK$ Hong Kong Dollar", "NZD": "NZ$ New Zealand Dollar",
+        "SGD": "S$ Singapore Dollar", "SEK": "kr Swedish Krona", "NOK": "kr Norwegian Krone",
+        "DKK": "kr Danish Krone", "MXN": "$ Mexican Peso", "MXP": "$ Mexican Peso (Old)",
+        "BRL": "R$ Brazilian Real", "INR": "₹ Indian Rupee", "KRW": "₩ South Korean Won",
+        "TRY": "₺ Turkish Lira", "ZAR": "R South African Rand", "PLN": "zł Polish Zloty",
+        "THB": "฿ Thai Baht", "IDR": "Rp Indonesian Rupiah", "MYR": "RM Malaysian Ringgit",
+        "PHP": "₱ Philippine Peso", "VND": "₫ Vietnamese Dong", "AED": "د.إ UAE Dirham",
+        "SAR": "﷼ Saudi Riyal", "ILS": "₪ Israeli New Shekel", "CZK": "Kč Czech Koruna",
+        "HUF": "Ft Hungarian Forint", "RON": "lei Romanian Leu", "CLP": "$ Chilean Peso",
+        "COP": "$ Colombian Peso", "ARS": "$ Argentine Peso", "PEN": "S/ Peruvian Sol",
+        "EGP": "E£ Egyptian Pound", "NGN": "₦ Nigerian Naira", "PKR": "₨ Pakistani Rupee",
+        "BDT": "৳ Bangladeshi Taka", "UAH": "₴ Ukrainian Hryvnia", "TWD": "NT$ New Taiwan Dollar"
     };
+    const currencyDisplayNames = (typeof Intl !== "undefined" && Intl.DisplayNames)
+        ? new Intl.DisplayNames(["en"], { type: "currency" })
+        : null;
+    function getCurrencyLabel(code) {
+        const upper = String(code || "").toUpperCase();
+        if (!TOP_20_CURRENCIES.includes(upper)) return upper;
+        if (currencyNames[upper]) return `${upper} (${currencyNames[upper]})`;
+        if (currencyDisplayNames) {
+            try {
+                const name = currencyDisplayNames.of(upper);
+                if (name && name !== upper) return `${upper} (${name})`;
+            } catch {}
+        }
+        return upper;
+    }
 
     let milesPrograms = {
         "USD": 1.0,
@@ -1696,7 +1732,7 @@ document.addEventListener("DOMContentLoaded", () => {
         fromList.innerHTML = "";
         toList.innerHTML = "";
         list.forEach(item => {
-            const label = currentCategory === "Currency" && currencyNames[item] ? `${item} (${currencyNames[item]})` : item;
+            const label = currentCategory === "Currency" ? getCurrencyLabel(item) : item;
             fromList.innerHTML += `<option value="${label}">${label}</option>`;
             toList.innerHTML += `<option value="${label}">${label}</option>`;
         });
@@ -1973,11 +2009,13 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
             const res = await fetch(API + "USD");
             const data = await res.json();
-            currencyList = Object.keys(data.rates);
+            const allCodes = Object.keys(data.rates || {});
+            currencyList = allCodes.length > 0 ? allCodes : [...TOP_20_CURRENCIES];
             latestRates = data.rates;
-        } catch { currencyList = Object.keys(currencyNames); latestRates = { USD: 1, EUR: 0.92 }; }
+        } catch { currencyList = [...TOP_20_CURRENCIES]; latestRates = { USD: 1, EUR: 0.92 }; }
         await fetchMilesFromGoogleSheet();
         detectedLocalCurrency = await detectLocalCurrency();
+        if (!currencyList.includes(detectedLocalCurrency)) detectedLocalCurrency = "USD";
         const urlArgs = parseURLParameters();
         setCategory(urlArgs?.category || currentCategory, categoryIndexes[urlArgs?.category || currentCategory] ?? 0, false);
         if (plottingMode === "auto") recordSessionSnapshot();
