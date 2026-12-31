@@ -1347,7 +1347,7 @@
                 <span class="pro-feature-title">🌍 Expanded Currency Search</span>
                 <span class="pro-feature-desc">Full currency labels &amp; names for 150+ world currencies. Free version shows labels for the Top 20.</span>
             </div>
-            <span class="pro-badge live">Live Now</span>
+            <span class="pro-badge live">Pro</span>
         </div>
 
         <div class="pro-feature-card">
@@ -1978,8 +1978,35 @@ document.addEventListener("DOMContentLoaded", () => {
             panelView.innerHTML = `<table class="hub-table"><thead><tr><th>Pair</th><th>Direct</th><th>Inverse</th></tr></thead><tbody>${favorites.map(k => { const p = parsePairKey(k); return `<tr><td>${p.from} ➔ ${p.to}</td><td>1 = ${calculateLiveRate(p.category, p.from, p.to)}</td><td>1 = ${calculateLiveRate(p.category, p.to, p.from)}</td></tr>`; }).join("")}</tbody></table>`;
         } else {
             tabFavorites.classList.remove("active"); tabHistory.classList.add("active");
-            if (!sessionHistory.length) { panelView.innerHTML = `<div class="empty-prompt">No session logs captured.</div>`; return; }
-            panelView.innerHTML = `<table class="hub-table"><thead><tr><th>Time</th><th>Snapshot</th></tr></thead><tbody>${sessionHistory.map(s => `<tr><td>${s.sessionLabel}</td><td>${Object.values(s.rates).join(", ")}</td></tr>`).join("")}</tbody></table>`;
+            if (favorites.length === 0) { panelView.innerHTML = `<div class="empty-prompt">No saved favorite pairs. Star conversions to log loading trends.</div>`; return; }
+            if (sessionHistory.length === 0) { panelView.innerHTML = `<div class="empty-prompt">No session logs captured. Tap "Record Current Rates" to plot rates!</div>`; return; }
+            const table = document.createElement("table");
+            table.className = "hub-table";
+            let headerCells = `<th>Session Landmark</th>`;
+            favorites.forEach(favKey => { const { from, to } = parsePairKey(favKey); headerCells += `<th>${from}/${to}</th>`; });
+            if (plottingMode === "manual") headerCells += `<th style="text-align:right;">Action</th>`;
+            table.innerHTML = `<thead><tr>${headerCells}</tr></thead><tbody id="historyTableBody"></tbody>`;
+            panelView.appendChild(table);
+            const tbody = document.getElementById("historyTableBody");
+            sessionHistory.forEach((session, sessionIdx) => {
+                const row = document.createElement("tr");
+                let cells = `<td style="font-size:11px; opacity:0.8;">${session.sessionLabel}</td>`;
+                favorites.forEach(favKey => {
+                    const p = parsePairKey(favKey);
+                    const val = session.rates?.[favKey] ?? calculateLiveRate(p.category, p.from, p.to);
+                    cells += `<td>${val}</td>`;
+                });
+                if (plottingMode === "manual") cells += `<td style="text-align:right;"><button class="card-action-btn delete delete-session-btn" title="Delete snapshot">🗑️</button></td>`;
+                row.innerHTML = cells;
+                if (plottingMode === "manual") {
+                    row.querySelector(".delete-session-btn").addEventListener("click", () => {
+                        sessionHistory.splice(sessionIdx, 1);
+                        localStorage.setItem("metric_session_history", JSON.stringify(sessionHistory));
+                        renderActivePanel(); renderTrendsCarousel(); showToast("Session snapshot deleted.");
+                    });
+                }
+                tbody.appendChild(row);
+            });
         }
     }
 
