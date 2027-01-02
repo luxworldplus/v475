@@ -1536,16 +1536,48 @@ document.addEventListener("DOMContentLoaded", () => {
     let privacyLevel = localStorage.getItem("metric_privacy_level") !== null ? parseInt(localStorage.getItem("metric_privacy_level")) : null;
 
     const units = {
-        Length: { "Meters": 1, "Kilometers": 1000, "Centimeters": 0.01, "Miles": 1609.344, "Feet": 0.3048, "Inches": 0.0254 },
-        Weight: { "Kilograms": 1, "Grams": 0.001, "Pounds": 0.453592, "Ounces": 0.0283495 },
-        Volume: { "Liters": 1, "Milliliters": 0.001, "US Gallons": 3.78541, "US Cups": 0.24 },
+        Length: {
+            "Micrometers": 0.000001,
+            "Millimeters": 0.001,
+            "Centimeters": 0.01,
+            "Meters": 1,
+            "Kilometers": 1000,
+            "Inches": 0.0254,
+            "Feet": 0.3048,
+            "Yards": 0.9144,
+            "Miles": 1609.344
+        },
+        Weight: {
+            "Micrograms": 0.000000001,
+            "Milligrams": 0.000001,
+            "Grams": 0.001,
+            "Kilograms": 1,
+            "Metric Tons": 1000,
+            "Ounces": 0.0283495,
+            "Pounds": 0.453592,
+            "US Short Tons": 907.18474
+        },
+        Volume: {
+            "Milliliters": 0.001,
+            "Liters": 1,
+            "Teaspoons": 0.00492892,
+            "Tablespoons": 0.0147868,
+            "US Fluid Ounces": 0.0295735,
+            "US Cups": 0.24,
+            "US Pints": 0.473176,
+            "US Quarts": 0.946353,
+            "US Gallons": 3.78541
+        },
         Temp: ["Celsius", "Fahrenheit", "Kelvin"]
     };
 
     const translationLanguages = {
         "English": "en", "Spanish": "es", "French": "fr", "German": "de",
         "Italian": "it", "Portuguese": "pt", "Japanese": "ja", "Korean": "ko",
-        "Turkish": "tr"
+        "Chinese": "zh", "Arabic": "ar", "Russian": "ru", "Hindi": "hi",
+        "Dutch": "nl", "Swedish": "sv", "Norwegian": "no", "Danish": "da",
+        "Polish": "pl", "Greek": "el", "Hebrew": "he", "Thai": "th",
+        "Vietnamese": "vi", "Indonesian": "id", "Malay": "ms", "Turkish": "tr"
     };
 
     const categoryIndexes = {
